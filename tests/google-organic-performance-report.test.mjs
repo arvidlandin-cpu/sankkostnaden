@@ -70,7 +70,7 @@ test('additional observation queries one exact canonical with final data in disj
   assert.equal(result.position,50/3);
   assert.equal(result.impressions,30);
   assert.equal(result.eligibleForReview,true);
-  assert.deepEqual(result.baseline.period,{startDate:'2026-10-13',endDate:'2026-11-09',days:28});
+  assert.deepEqual(result.baseline.period,{startDate:'2026-11-03',endDate:'2026-11-09',days:7});
   assert.equal(result.baseline.scope,'page_pre_observation');
   assert.equal(calls.length,4);
   for(const call of calls){
@@ -152,7 +152,7 @@ test('report exposes exact additional observation periods and never calls sample
   const period={startDate:'2026-10-19',endDate:'2026-11-17'};
   const markdown=toMarkdown({configured:true,generatedAt:'2026-11-19',ga4:{period,totals:{},organic:{},channels:[],sources:[]},gsc:{period,totals:{},pages:[],queries:[],contentUtilityObservations:[observation]}});
   assert.match(markdown,/2026-11-11 – 2026-11-17 \(7 dagar, America\/Los_Angeles\)/);
-  assert.match(markdown,/2026-10-13 – 2026-11-09/);
+  assert.match(markdown,/2026-11-03 – 2026-11-09/);
   assert.match(markdown,/hemförsäkring bostadsrätt pris \| https:\/\/sankkostnaden.se\/forsakring\/hemforsakring-bostadsratt\//);
   assert.match(markdown,/inte en vinnare, bevisad orsak eller godkänd provision/);
 });
@@ -166,7 +166,7 @@ test('consolidated daily report shows the separate final BRF source periods and 
   assert.match(markdown,/Bostadsrätt: prisexemplets egen sidobservation/);
   assert.match(markdown,/Första hela efterdagen: 2026-11-11/);
   assert.match(markdown,/Efterperiod: 2026-11-11 – 2026-11-17 \(7 dagar\) · status: ok/);
-  assert.match(markdown,/Förperiod, samma exakta sida: 2026-10-13 – 2026-11-09 \(28 dagar\) · status: ok/);
+  assert.match(markdown,/Förperiod, samma exakta sida: 2026-11-03 – 2026-11-09 \(7 dagar\) · status: ok/);
   assert.match(markdown,/Det bevisar inte en vinnare, en orsak eller godkänd provision/);
   assert.deepEqual(report.revenue,buildDailyReport({google:{...google,gsc:{}},now}).revenue);
   google.gsc.contentUtilityObservations=[{...observation,status:'UNKNOWN',reason:'secret=do-not-echo',impressions:999999,clicks:999999,baseline:{status:'UNKNOWN',impressions:999999}}];
@@ -366,9 +366,10 @@ test('registered additional collectors request separate exact final BRF and inco
   assert.equal(calls.length,8);
   assert.deepEqual(observations.map(row=>row.experimentId),[condoExperiment.id,incomeExperiment.id]);
   assert.equal(observations[1].page,'https://sankkostnaden.se/forsakring/trygghetsforsakring/');
+  assert.deepEqual(observations[0].baseline.period,{startDate:'2026-10-27',endDate:'2026-11-09',days:14});
   assert.deepEqual(observations[1].period,{startDate:'2026-11-18',endDate:'2026-11-24',days:7});
   assert.equal(observations[1].eligibleForReview,true);
-  assert.deepEqual(observations[1].baseline.period,{startDate:'2026-10-20',endDate:'2026-11-16',days:28});
+  assert.deepEqual(observations[1].baseline.period,{startDate:'2026-11-10',endDate:'2026-11-16',days:7});
   for(const call of calls){
     assert.equal(call.dataState,'final');
     assert.deepEqual(call.filters,[{dimension:'page',operator:'equals',expression:call.filters[0].expression}]);

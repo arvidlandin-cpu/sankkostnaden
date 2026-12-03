@@ -240,9 +240,12 @@ export async function collectGscContentObservation({experiment,finalThroughDate,
       if(new Set(queryPages.map(row=>row.query)).size!==queryPages.length)throw Error('Duplicate query rows');
       return {status:'ok',dataState:'final',reportTimezone:'America/Los_Angeles',...summary,daily,queryPages,queryCoverage:'Reported query rows only; anonymized queries may be omitted. Do not sum these rows as page totals.'};
     };
-    // Exclude publication day; use the preceding 28 complete Pacific days.
+    // Exclude publication day. Once post data exists, use a same-length final pre-period.
+    // Before the first full post day, preserve the descriptive 28-day reference.
     const beforeEnd=new Date(Date.parse(first)-2*86400000).toISOString().slice(0,10);
-    const beforeStart=new Date(Date.parse(beforeEnd)-27*86400000).toISOString().slice(0,10);
+    const preDays=finalThroughDate>=first?periodBetween(first,finalThroughDate).days:28;
+    if(preDays>365)return unknown('Observation period outside bounded collection.');
+    const beforeStart=new Date(Date.parse(beforeEnd)-(preDays-1)*86400000).toISOString().slice(0,10);
     let baseline={status:'UNKNOWN',reason:'Final data does not yet cover the complete pre-publication period.'};
     if(finalThroughDate>=beforeEnd){
       try{baseline={...await collect(periodBetween(beforeStart,beforeEnd)),scope:'page_pre_observation'};}
