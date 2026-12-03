@@ -14,16 +14,106 @@
     "BRF price-example remains the only active experiment. It is supported by exact query→page evidence, stays separate from the completed kvartspris observation and is not reviewable before its stated final-data gates.",
     "17 Nov: one reviewed income-protection content-utility observation added. BRF scope/content/cohort is preserved, quarter-price remains administratively closed without page rollback. Exact reviewed exclusions are honoured only when canonical scope is explicit and non-overlapping; unknown or same-path/ancestor scopes still fail closed.",
     "3 Dec: BRF price-example observation closed administratively as NOT_PROVEN / NO_VERIFIED_COMMERCIAL_EFFECT after 21 final post days versus 21 final pre days. Exact page: 565 vs 666 impressions, 0 vs 0 clicks, position 22.46 vs 23.34. Priority price queries remained at 0 clicks; no experiment-page organic landing or approved commission was verified. No public page change or rollback.",
-    "3 Dec: trygghetsforsakring observation closed administratively as NOT_PROVEN / NO_VERIFIED_COMMERCIAL_EFFECT after 14 final post days versus 14 final pre days. Exact page: 197 vs 280 impressions, 0 vs 0 clicks, position 37.55 vs 26.64. Priority query positions deteriorated materially, including trygghetsförsäkring 43.90 vs 26.54; observational data does not prove causation. No automatic public-page rollback; preserve as a future evidence-backed reassessment signal."
+    "3 Dec: trygghetsforsakring observation closed administratively as NOT_PROVEN / NO_VERIFIED_COMMERCIAL_EFFECT after 14 final post days versus 14 final pre days. Exact page: 197 vs 280 impressions, 0 vs 0 clicks, position 37.55 vs 26.64. Priority query positions deteriorated materially, including trygghetsförsäkring 43.90 vs 26.54; observational data does not prove causation. No automatic public-page rollback; preserve as a future evidence-backed reassessment signal.",
+    "3 Dec: one bounded house-electricity content-utility observation registered after 115 GSC page impressions, 0 clicks and average position 25.17 over 30 days. The public calculator, commercial routing, canonical and protected quarter-price page remain unchanged; only a dated official historical household-electricity benchmark is added."
   ],
-  "activeExperiments": [],
+  "activeExperiments": [
+    {
+      "id": "house-electricity-official-benchmark-20261203",
+      "type": "CONTENT_UTILITY_UPGRADE",
+      "status": "running",
+      "target": "/elavtal/hur-mycket-el-drar-mitt-hus/",
+      "query": "hur mycket kwh drar ett hus",
+      "category": "elavtal",
+      "scope": {
+        "urls": [
+          "/elavtal/hur-mycket-el-drar-mitt-hus/"
+        ],
+        "queryCluster": [
+          "hur mycket kwh drar ett hus",
+          "hur mycket kwh per månad hus",
+          "normal förbrukning el villa",
+          "normal elförbrukning villa"
+        ],
+        "funnel": "Existing house-electricity guide receives one dated primary-source household-electricity benchmark; calculator inputs/math and downstream cost-calculator handoff stay unchanged.",
+        "excludes": [
+          "/elavtal/kvartspris/",
+          "/forsakring/hemforsakring-bostadsratt/",
+          "/forsakring/trygghetsforsakring/"
+        ],
+        "independentFrom": "The prior insurance and quarter-price observations are administratively closed. This uses a distinct URL, query cluster and elavtal utility journey."
+      },
+      "startedAt": "2026-12-03T17:45:00+01:00",
+      "earliestReviewAt": "2026-12-14T09:00:00+01:00",
+      "baseline": {
+        "sourceRun": "https://github.com/arvidlandin-cpu/sankkostnaden/actions/runs/47075715183",
+        "generatedAt": "2026-12-03T09:24:52.790Z",
+        "period": {
+          "startDate": "2026-11-03",
+          "endDate": "2026-12-02",
+          "days": 30
+        },
+        "dataState": "all",
+        "pageImpressions": 115,
+        "pageClicks": 0,
+        "averagePosition": 25.16521739130435,
+        "queryPages": [
+          {
+            "query": "hur mycket kwh drar ett hus",
+            "clicks": 0,
+            "impressions": 10,
+            "position": 19.4
+          },
+          {
+            "query": "hur mycket kwh per månad hus",
+            "clicks": 0,
+            "impressions": 9,
+            "position": 22.555555555555557
+          },
+          {
+            "query": "normal förbrukning el villa",
+            "clicks": 0,
+            "impressions": 9,
+            "position": 27.88888888888889
+          },
+          {
+            "query": "normal elförbrukning villa",
+            "clicks": 0,
+            "impressions": 5,
+            "position": 30.4
+          }
+        ],
+        "finalOnlyComparableBaseline": "UNKNOWN until equal-length complete final pre-release data is collected; all-state 30-day values are descriptive only.",
+        "organicLandings": 0,
+        "organicAffiliateClickUsers": 0,
+        "eligibleApprovedCommissionSEK": "0 for available Addrevenue and Adtraction reports; total UNKNOWN because TradeDoubler is unavailable."
+      },
+      "measurement": {
+        "gscPostStartDate": "2026-12-04",
+        "postStartDate": "2026-12-04",
+        "timeZone": "America/Los_Angeles",
+        "gscMinCompletePostDays": 7,
+        "minPostPageImpressions": 30,
+        "dataState": "final",
+        "organicOnly": true,
+        "excludeQaAndDirect": true,
+        "existingEvents": [
+          "affiliate_click"
+        ],
+        "reviewDate": "2026-12-18",
+        "evaluation": "Use equal-length final-only exact-page and query-to-page cohorts; separate organic landings, unique organic affiliate-click users and network-approved commission. A release or impression change is not proof of traffic or revenue effect.",
+        "northStar": "approved affiliate commission SEK per qualified visitor"
+      },
+      "rollback": "Revert only the added historical benchmark and observation state if source accuracy, canonical/indexing, accessibility or attribution regresses. Do not alter the calculator or protected quarter-price page."
+    }
+  ],
   "lastStrategyDecision": {
-    "type": "REVIEW_ACTIVE_EXPERIMENT",
+    "type": "CONTENT_UTILITY_UPGRADE",
     "at": "2026-12-03",
-    "target": "/forsakring/hemforsakring-bostadsratt/ and /forsakring/trygghetsforsakring/",
-    "reason": "Fresh final-only equal-length exact-page and query-to-page cohorts from Google organic performance run 47075715183 met both observation gates. Both pages had zero search clicks; GA4 recorded no organic landing on either target and no organic affiliate-click user. Addrevenue and Adtraction approved 0 SEK in the latest complete network report; total remains UNKNOWN because TradeDoubler is unavailable.",
-    "outcome": "ADMIN_CLOSED_NOT_PROVEN_NO_VERIFIED_COMMERCIAL_EFFECT",
-    "decisionDoc": "https://github.com/arvidlandin-cpu/sankkostnaden/actions/runs/47075715183"
+    "target": "/elavtal/hur-mycket-el-drar-mitt-hus/",
+    "reason": "Fresh first-party report showed 115 page impressions, 0 clicks and average position 25.17 in 30 days, meeting the content-utility threshold. Exact queries ask for normal annual and monthly house consumption, while the live page gives only explicitly unsupported model assumptions and no sourced benchmark. A dated Energimyndigheten household-electricity figure closes that narrow gap without changing calculator math or commercial routing.",
+    "outcome": "IN_OBSERVATION_NOT_PROVEN",
+    "decisionDoc": "https://github.com/arvidlandin-cpu/sankkostnaden/issues/205"
   },
   "reviewedExistingUtilities": [
     {
