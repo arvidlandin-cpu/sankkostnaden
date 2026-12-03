@@ -84,6 +84,9 @@ export default function HouseElectricityTool() {
       <section className={styles.seoCopy}>
         <h2>Vad är normal elförbrukning för en villa?</h2>
         <p>Det finns inget enda normalvärde som passar alla hus. Boyta, uppvärmning, antal boende, varmvatten och större laster påverkar. Därför är husets egen årsförbrukning från elnätsbolaget den bästa utgångspunkten när du jämför elavtal.</p>
+        <h2>Ett källbelagt riktmärke för hushållsel</h2>
+        <p>Energimyndighetens officiella småhusstatistik redovisade cirka <strong>5 800 kWh hushållsel per småhus under 2016</strong>, motsvarande ungefär 480 kWh per månad utslaget över året. Det är ett historiskt genomsnitt för hushållsel – inte total elanvändning för uppvärmning och varmvatten, ett mål för ditt hus eller ett aktuellt normalvärde för 2026.</p>
+        <p><a href='https://www.energimyndigheten.se/globalassets/statistik/bostader/energistatistik-for-smahus-2016.pdf'>Källa: Energimyndigheten, Energistatistik för småhus 2016 (PDF)</a>. Jämför i första hand med dina egna uppmätta 12 månader och kontrollera att samma laster ingår.</p>
         <h2>Vad kan du påverka?</h2>
         <p>Om förbrukningen är hög är nästa fråga när elen används och hur mycket som går att styra. Har du värmepump, elbil eller andra större laster kan även avtalsform och tidpunkten för användningen spela roll.</p>
       </section>
