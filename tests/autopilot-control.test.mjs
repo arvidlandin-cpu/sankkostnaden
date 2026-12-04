@@ -62,7 +62,7 @@ test('attribution repair overrides the experiment wait gate',()=>{
     google:google(),
     adtraction:{
       generatedAt:'2026-10-08T08:00:00Z',
-      attributionCoverage:{clicks:10,taggedClicks:2,tagCoverage:0.2,status:'warning'},
+      attributionCoverage:{clicks:10,taggedClicks:2,tagCoverage:0.2,status:'warning',firstPartyMatchStatus:'verified'},
       totals:{totalClicks:10},
       rows:[],
     },
@@ -72,6 +72,37 @@ test('attribution repair overrides the experiment wait gate',()=>{
   });
   assert.equal(packet.recommendedAction.type,'ATTRIBUTION_REPAIR');
   assert.equal(packet.recommendedAction.autonomous,true);
+});
+
+test('unknown first-party match requests reconciliation instead of an autonomous link repair',()=>{
+  const g=google();
+  g.ga4.affiliateClickUsers={sitewide:{eventCount:6,totalUsers:2}};
+  const packet=buildDecisionPacket({
+    google:g,
+    adtraction:{
+      generatedAt:'2026-12-03T16:55:05Z',
+      attributionCoverage:{
+        clicks:62,
+        taggedClicks:6,
+        distinctFunnelSessions:2,
+        tagCoverage:6/62,
+        status:'warning',
+        firstPartyMatchStatus:'UNKNOWN',
+      },
+      totals:{totalClicks:62},
+      rows:[],
+    },
+    policy,
+    state:{activeExperiment:{id:'house-electricity',type:'CONTENT_UTILITY_UPGRADE',target:'/elavtal/hur-mycket-el-drar-mitt-hus/',startedAt:'2026-12-03T16:45:00Z',earliestReviewAt:'2026-12-14T08:00:00Z',status:'running'}},
+    now:new Date('2026-12-04T08:00:00Z'),
+  });
+  assert.equal(packet.recommendedAction.type,'ATTRIBUTION_RECONCILIATION_REQUIRED');
+  assert.equal(packet.recommendedAction.autonomous,false);
+  assert.equal(packet.recommendedAction.ownerDecisionRequired,false);
+  assert.equal(packet.recommendedAction.details.firstPartyMatchStatus,'UNKNOWN');
+  assert.equal(packet.recommendedAction.details.sample,62);
+  assert.equal(packet.recommendedAction.details.tagged,6);
+  assert.equal(packet.candidateActions.some(item=>item.type==='ATTRIBUTION_REPAIR'),false);
 });
 
 test('low CTR ranking signal can trigger a bounded SEO snippet test',()=>{
