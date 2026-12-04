@@ -200,8 +200,8 @@ function attributionActions({addrevenue,adtraction,policy}){
       verified?'ATTRIBUTION_REPAIR':'ATTRIBUTION_RECONCILIATION_REQUIRED',
       verified?100:90,
       verified
-        ?label+'-täckning är verifierat för låg och behöver repareras.'
-        :label+'-täckningen är låg men förstapartsmatchningen är UNKNOWN. Reconcilierea nätverks- och förstapartsdata innan länkar eller tracking ändras.',
+        ?label+' har verifierat låg täckning och behöver repareras.'
+        :label+'-täckningen är låg men förstapartsmatchningen är UNKNOWN. Stäm av nätverks- och förstapartsdata innan länkar eller tracking ändras.',
       {network,sample,tagged,coverage,firstPartyMatchStatus:matchStatus||'UNKNOWN'}
     ));
   };
