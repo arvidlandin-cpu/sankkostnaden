@@ -193,25 +193,38 @@ function attributionActions({addrevenue,adtraction,policy}){
   const repairBelow=num(policy?.thresholds?.attribution?.repairBelowCoverage)||0.5;
   const actions=[];
 
-  const a=adtraction?.attributionCoverage;
-  if(a && num(a.clicks)>=minSample && num(a.tagCoverage)<repairBelow){
+  const addCoverageAction=({network,sample,tagged,coverage,matchStatus,label})=>{
+    if(sample<minSample||coverage>=repairBelow)return;
+    const verified=String(matchStatus||'').toLowerCase()==='verified';
     actions.push(action(
-      'ATTRIBUTION_REPAIR',
-      100,
-      'Adtraction EPI-täckning är för låg för att lita på kommersiell attribution.',
-      {network:'adtraction',sample:num(a.clicks),coverage:num(a.tagCoverage)}
+      verified?'ATTRIBUTION_REPAIR':'ATTRIBUTION_RECONCILIATION_REQUIRED',
+      verified?100:90,
+      verified
+        ?label+'-täckning är verifierat för låg och behöver repareras.'
+        :label+'-täckningen är låg men förstapartsmatchningen är UNKNOWN. Reconcilierea nätverks- och förstapartsdata innan länkar eller tracking ändras.',
+      {network,sample,tagged,coverage,firstPartyMatchStatus:matchStatus||'UNKNOWN'}
     ));
-  }
+  };
+
+  const a=adtraction?.attributionCoverage;
+  if(a) addCoverageAction({
+    network:'adtraction',
+    sample:num(a.clicks),
+    tagged:num(a.taggedClicks),
+    coverage:num(a.tagCoverage),
+    matchStatus:a.firstPartyMatchStatus,
+    label:'Adtraction EPI',
+  });
 
   const r=addrevenue?.attributionCoverage;
-  if(r && num(r.transactions)>=minSample && num(r.coverage)<repairBelow){
-    actions.push(action(
-      'ATTRIBUTION_REPAIR',
-      100,
-      'Addrevenue clickRef-täckning är för låg för att lita på kommersiell attribution.',
-      {network:'addrevenue',sample:num(r.transactions),coverage:num(r.coverage)}
-    ));
-  }
+  if(r) addCoverageAction({
+    network:'addrevenue',
+    sample:num(r.transactions),
+    tagged:num(r.matchedTransactions??r.formatTaggedTransactions),
+    coverage:num(r.coverage),
+    matchStatus:r.firstPartyMatchStatus,
+    label:'Addrevenue clickRef',
+  });
   return actions;
 }
 
@@ -659,7 +672,7 @@ export function buildDecisionPacket({
     recommendedAction:{
       ...recommended,
       autonomous:auto,
-      ownerDecisionRequired:!auto && !['WAITING_FOR_EXPERIMENT','WAITING_FOR_SIGNAL'].includes(recommended.type),
+      ownerDecisionRequired:!auto && !['WAITING_FOR_EXPERIMENT','WAITING_FOR_SIGNAL','ATTRIBUTION_RECONCILIATION_REQUIRED'].includes(recommended.type),
     },
     candidateActions:candidates,
     guardrails:{
