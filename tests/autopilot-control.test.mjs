@@ -75,7 +75,7 @@ test('attribution repair overrides the experiment wait gate',()=>{
 });
 
 test('unknown first-party match requests reconciliation instead of an autonomous link repair',()=>{
-  const g=google();
+  const g=google('2026-12-04T08:00:00Z');
   g.ga4.affiliateClickUsers={sitewide:{eventCount:6,totalUsers:2}};
   const packet=buildDecisionPacket({
     google:g,
