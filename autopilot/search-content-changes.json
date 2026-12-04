@@ -7,12 +7,12 @@
   "changes": [
     {
       "url": "https://sankkostnaden.se/elavtal/hur-mycket-el-drar-mitt-hus/",
-      "lastmod": "2026-10-15",
-      "reason": "Measured annual consumption is prioritized; the page now discloses its own example assumptions, calculation and limitations.",
+      "lastmod": "2026-12-03",
+      "reason": "The existing house-electricity guide gained a dated Energimyndigheten household-electricity benchmark that is explicitly separated from total electricity use and current normal values; calculator math and commercial routing are unchanged.",
       "sourcePaths": [
         "pages/elavtal/hur-mycket-el-drar-mitt-hus.tsx"
       ],
-      "evidenceCommit": "f72556a29a05bda2371e8f42206930167d49d1ef"
+      "evidenceCommit": "927f9822c44ce2bc8bd180f5a68f888ba723a43c"
     },
     {
       "url": "https://sankkostnaden.se/app/",
