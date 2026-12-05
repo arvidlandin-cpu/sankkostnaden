@@ -166,26 +166,29 @@ async function inspectPriorityUrls(accessToken,siteUrl){
   }));
 }
 
-const additionalContentTargets=[
-  {id:'bostadsratt-price-example-20261110',target:'/forsakring/hemforsakring-bostadsratt/'},
-  {id:'trygghetsforsakring-intent-20261117',target:'/forsakring/trygghetsforsakring/'},
-];
-
 export async function collectAdditionalContentObservations(accessToken,siteUrl,finalThroughDate,{readState=async()=>JSON.parse(await fs.readFile('autopilot/state.json','utf8')),query=(dimensions,filters,dataState,queryPeriod)=>runGsc(accessToken,siteUrl,dimensions,filters,dataState,queryPeriod)}={}){
-  const unknown=(entry,reason)=>({status:'UNKNOWN',experimentId:entry.id,page:'https://sankkostnaden.se'+entry.target,reason});
+  const safePage=entry=>typeof entry?.target==='string'&&entry.target.startsWith('/')&&!entry.target.includes('?')&&!entry.target.includes('#')?'https://sankkostnaden.se'+entry.target:null;
+  const unknown=(entry,reason)=>({status:'UNKNOWN',experimentId:typeof entry?.id==='string'?entry.id:null,page:safePage(entry),reason});
   let state;
   try{
     state=await readState();
     if(!Array.isArray(state?.activeExperiments))throw Error('Invalid observation configuration');
   }catch{
-    return additionalContentTargets.map(entry=>unknown(entry,'The reviewed observation configuration could not be read.'));
+    return [unknown(null,'The reviewed observation configuration could not be read.')];
+  }
+  const candidates=state.activeExperiments.filter(item=>item?.type==='CONTENT_UTILITY_UPGRADE'&&item?.status==='running');
+  const idCounts=new Map(),targetCounts=new Map();
+  for(const entry of candidates){
+    if(typeof entry?.id==='string')idCounts.set(entry.id,(idCounts.get(entry.id)||0)+1);
+    if(typeof entry?.target==='string')targetCounts.set(entry.target,(targetCounts.get(entry.target)||0)+1);
   }
   const observations=[];
-  for(const entry of additionalContentTargets){
-    const matches=state.activeExperiments.filter(item=>item?.id===entry.id&&item.target===entry.target&&item.type==='CONTENT_UTILITY_UPGRADE'&&item.status==='running');
-    if(matches.length>1){observations.push(unknown(entry,'The reviewed observation configuration is ambiguous.'));continue;}
-    if(!matches.length)continue;
-    observations.push(await collectGscContentObservation({experiment:matches[0],finalThroughDate,origin:'https://sankkostnaden.se',query}));
+  for(const entry of candidates){
+    if(typeof entry?.id!=='string'||!entry.id||typeof entry?.target!=='string'||!entry.target||idCounts.get(entry.id)!==1||targetCounts.get(entry.target)!==1){
+      observations.push(unknown(entry,'The reviewed observation configuration is invalid or ambiguous.'));
+      continue;
+    }
+    observations.push(await collectGscContentObservation({experiment:entry,finalThroughDate,origin:'https://sankkostnaden.se',query}));
   }
   return observations;
 }
