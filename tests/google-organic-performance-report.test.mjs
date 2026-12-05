@@ -350,6 +350,7 @@ test('exact-page final observation requires seven days and thirty impressions, n
 });
 
 const incomeExperiment={...condoExperiment,id:'trygghetsforsakring-intent-20261117',target:'/forsakring/trygghetsforsakring/',startedAt:'2026-11-17T12:00:00+01:00',measurement:{gscPostStartDate:'2026-11-18',gscMinCompletePostDays:7,minPostPageImpressions:30}};
+const houseExperiment={...condoExperiment,id:'house-electricity-official-benchmark-20261203',target:'/elavtal/hur-mycket-el-drar-mitt-hus/',startedAt:'2026-12-03T17:45:00+01:00',measurement:{gscPostStartDate:'2026-12-04',gscMinCompletePostDays:7,minPostPageImpressions:30}};
 
 test('registered additional collectors request separate exact final BRF and income cohorts',async()=>{
   const calls=[];
@@ -378,19 +379,45 @@ test('registered additional collectors request separate exact final BRF and inco
   assert.notEqual(observations[0].queryPages[0].page,observations[1].queryPages[0].page);
 });
 
-test('additional collectors ignore closed or unregistered ID-target pairs without making calls',async()=>{
-  const invalid=[{...incomeExperiment,id:'other-id'},{...incomeExperiment,target:condoExperiment.target},{...incomeExperiment,target:'https://other.example/forsakring/trygghetsforsakring/'},{...incomeExperiment,status:'closed'},{...incomeExperiment,type:'SEO_SNIPPET_TEST'}];
+test('additional collectors follow each running content utility and ignore closed or other experiment types',async()=>{
+  const invalid=[{...incomeExperiment,target:'https://other.example/forsakring/trygghetsforsakring/'},{...incomeExperiment,status:'closed'},{...incomeExperiment,type:'SEO_SNIPPET_TEST'}];
   const result=await collectAdditionalContentObservations(null,null,'2026-11-24',{readState:async()=>({activeExperiments:invalid}),query:async()=>assert.fail('Unexpected query')});
-  assert.deepEqual(result,[]);
+  assert.equal(result.length,1);
+  assert.equal(result[0].status,'UNKNOWN');
+  assert.equal(result[0].page,null);
 });
 
-test('new cohort stays UNKNOWN before its first complete day and configuration ambiguity cannot collect',async()=>{
+test('current house cohort captures its final-only baseline before the first complete post day',async()=>{
+  const calls=[];
+  const result=await collectAdditionalContentObservations(null,null,'2026-12-02',{
+    readState:async()=>({activeExperiments:[houseExperiment]}),
+    query:async(dimensions,filters,dataState,period)=>{
+      calls.push({dimensions,filters,dataState,period});
+      const page='https://sankkostnaden.se'+houseExperiment.target;
+      return {rows:dimensions[0]==='date'
+        ?[{keys:[period.startDate],clicks:0,impressions:36,ctr:0,position:24}]
+        :[{keys:['hur mycket kwh drar ett hus',page],clicks:0,impressions:10,ctr:0,position:19.4}]};
+    },
+  });
+  assert.equal(result.length,1);
+  assert.equal(result[0].experimentId,houseExperiment.id);
+  assert.equal(result[0].status,'UNKNOWN');
+  assert.equal(result[0].postStartDate,'2026-12-04');
+  assert.equal(result[0].baseline.status,'ok');
+  assert.deepEqual(result[0].baseline.period,{startDate:'2026-11-05',endDate:'2026-12-02',days:28});
+  assert.equal(result[0].baseline.dataState,'final');
+  assert.equal(result[0].baseline.queryPages[0].page,'https://sankkostnaden.se'+houseExperiment.target);
+  assert.equal(calls.length,2);
+  assert.ok(calls.every(call=>call.dataState==='final'&&call.filters[0].expression==='https://sankkostnaden.se'+houseExperiment.target));
+});
+
+test('new cohort stays UNKNOWN before its first complete day and duplicate IDs or targets cannot collect',async()=>{
   const result=await collectAdditionalContentObservations(null,null,'2026-11-15',{readState:async()=>({activeExperiments:[incomeExperiment]}),query:async()=>assert.fail('No final pre/post period is available yet')});
   assert.equal(result.length,1);assert.equal(result[0].status,'UNKNOWN');assert.equal(result[0].postStartDate,'2026-11-18');
   assert.equal(result[0].impressions,undefined);assert.equal(result[0].clicks,undefined);
-  const ambiguous=await collectAdditionalContentObservations(null,null,'2026-11-24',{readState:async()=>({activeExperiments:[incomeExperiment,incomeExperiment]}),query:async()=>assert.fail('Ambiguous cohort')});
-  assert.equal(ambiguous[0].status,'UNKNOWN');assert.equal(ambiguous[0].impressions,undefined);
+  const ambiguous=await collectAdditionalContentObservations(null,null,'2026-11-24',{readState:async()=>({activeExperiments:[incomeExperiment,{...incomeExperiment,id:'different-id'}]}),query:async()=>assert.fail('Ambiguous cohort')});
+  assert.equal(ambiguous.length,2);assert.ok(ambiguous.every(row=>row.status==='UNKNOWN'&&row.impressions===undefined));
   const unreadable=await collectAdditionalContentObservations(null,null,'2026-11-24',{readState:async()=>{throw Error('secret=private');}});
-  assert.equal(unreadable.length,2);assert.ok(unreadable.every(row=>row.status==='UNKNOWN'));
+  assert.equal(unreadable.length,1);assert.ok(unreadable.every(row=>row.status==='UNKNOWN'));
   assert.ok(!JSON.stringify(unreadable).includes('secret=private'));
 });
