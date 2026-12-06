@@ -4,11 +4,51 @@ import {
   aggregatePerformance,
   aggregateTotals,
   attributionCoverage,
+  configuredPartnerSummary,
   dateRange,
   normalizeStats,
   normalizeTransaction,
+  normalizeRelation,
+  parseConfiguredAddrevenuePartners,
+  reconcileConfiguredPartners,
   toMarkdown,
 } from '../scripts/lib/addrevenuePerformance.mjs';
+
+test('reconciles configured Addrevenue links with authoritative relation and program status',()=>{
+  const configured=parseConfiguredAddrevenuePartners(`
+    { name:'Active Co', trackingUrl:'https://addrevenue.io/t?a=101&c=202', status:'active' },
+    { name:'Missing Co', trackingUrl:'https://addrevenue.io/t?a=303&c=202', status:'active' },
+    { name:'Ignored Co', trackingUrl:'https://addrevenue.io/t?a=404&c=202', status:'paused' },
+  `);
+  assert.deepEqual(configured,[
+    {name:'Active Co',advertiserId:'101',channelId:'202'},
+    {name:'Missing Co',advertiserId:'303',channelId:'202'},
+  ]);
+  const relations=[normalizeRelation({
+    advertiserId:101,advertiserName:'Active Company',channelId:202,status:'active',updated:'2026-12-05T10:00:00Z',
+    trackingLink:'https://addrevenue.io/t?secret=do-not-store',
+    programs:[{id:1,name:'Sale',status:'active'},{id:2,name:'Old',status:'ended'}],
+  })];
+  const rows=reconcileConfiguredPartners(configured,relations);
+  assert.equal(rows[0].status,'VERIFIED_ACTIVE');
+  assert.equal(rows[0].activePrograms,1);
+  assert.equal(rows[1].status,'UNKNOWN');
+  assert.deepEqual(configuredPartnerSummary(rows),{configured:2,verifiedActive:1,verifiedInactive:0,unknown:1});
+  assert.doesNotMatch(JSON.stringify(rows),/do-not-store/);
+});
+
+test('keeps active relation without an active program UNKNOWN and marks inactive relation explicitly',()=>{
+  const configured=[
+    {name:'No program',advertiserId:'1',channelId:'9'},
+    {name:'Ended',advertiserId:'2',channelId:'9'},
+  ];
+  const rows=reconcileConfiguredPartners(configured,[
+    normalizeRelation({advertiserId:1,channelId:9,status:'active',programs:[]}),
+    normalizeRelation({advertiserId:2,channelId:9,status:'ended',programs:[{id:3,name:'Old',status:'ended'}]}),
+  ]);
+  assert.equal(rows[0].status,'RELATION_ACTIVE_PROGRAM_UNKNOWN');
+  assert.equal(rows[1].status,'VERIFIED_RELATION_INACTIVE');
+});
 
 test('normalizes transaction status and local click reference',()=>{
   const approved=normalizeTransaction({
