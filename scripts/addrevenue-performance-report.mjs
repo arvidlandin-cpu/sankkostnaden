@@ -4,9 +4,13 @@ import {
   aggregatePerformance,
   aggregateTotals,
   attributionCoverage,
+  configuredPartnerSummary,
   dateRange,
   normalizeStats,
   normalizeTransaction,
+  normalizeRelation,
+  parseConfiguredAddrevenuePartners,
+  reconcileConfiguredPartners,
   toMarkdown,
 } from './lib/addrevenuePerformance.mjs';
 
@@ -15,6 +19,9 @@ const period=dateRange(days);
 const outDir=process.env.REPORT_OUT_DIR||'addrevenue-performance-report';
 const token=process.env.ADDREVENUE_API_TOKEN;
 const attributionSince=process.env.ATTRIBUTION_TRACKING_SINCE||'2026-10-06T14:37:00Z';
+const partnersFile=process.env.PARTNERS_FILE||'lib/partners.ts';
+const partnerSource=await fs.readFile(partnersFile,'utf8');
+const configuredPartners=parseConfiguredAddrevenuePartners(partnerSource);
 
 async function fetchJson(url,options={}){
   const response=await fetch(url,options);
@@ -47,7 +54,9 @@ if(!token){
     totals:aggregateTotals([]),
     attributionCoverage:attributionCoverage([],attributionSince),
     rows:[],
+    configuredPartners:configuredPartners.map(partner=>({...partner,status:'UNKNOWN',relationStatus:'unknown',activePrograms:0,programs:[],updated:''})),
   };
+  report.configuredPartnerSummary=configuredPartnerSummary(report.configuredPartners);
 }else{
   const headers={'Authorization':`Bearer ${token}`,'accept':'application/json'};
 
@@ -63,14 +72,20 @@ if(!token){
   txUrl.searchParams.set('limit','250');
   txUrl.searchParams.set('orderBy','created DESC');
 
-  const [statsData,transactionData]=await Promise.all([
+  const relationsUrl=new URL('https://addrevenue.io/api/v2/relations');
+  relationsUrl.searchParams.set('limit','250');
+
+  const [statsData,transactionData,relationData]=await Promise.all([
     fetchJson(statsUrl.toString(),{headers}),
     fetchAll(txUrl.toString(),headers),
+    fetchAll(relationsUrl.toString(),headers),
   ]);
 
   const statsRows=(Array.isArray(statsData?.results)?statsData.results:[]).map(normalizeStats);
   const transactions=transactionData.map(normalizeTransaction);
   const rows=aggregatePerformance(statsRows,transactions);
+  const relations=relationData.map(normalizeRelation);
+  const partnerStatuses=reconcileConfiguredPartners(configuredPartners,relations);
 
   report={
     generatedAt:new Date().toISOString(),
@@ -80,6 +95,8 @@ if(!token){
     totals:aggregateTotals(rows),
     attributionCoverage:attributionCoverage(transactions,attributionSince),
     rows,
+    configuredPartnerSummary:configuredPartnerSummary(partnerStatuses),
+    configuredPartners:partnerStatuses,
   };
 }
 
