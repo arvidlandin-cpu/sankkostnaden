@@ -54,6 +54,82 @@ export function normalizeStats(row){
   };
 }
 
+export function parseConfiguredAddrevenuePartners(source){
+  const partners=[];
+  for(const line of String(source||'').split(/\r?\n/)){
+    if(!line.includes("status:'active'")||!line.includes('addrevenue.io')) continue;
+    const name=line.match(/name:'([^']+)'/)?.[1];
+    const trackingUrl=line.match(/trackingUrl:'([^']+)'/)?.[1];
+    if(!name||!trackingUrl) continue;
+    try{
+      const url=new URL(trackingUrl);
+      if(url.hostname!=='addrevenue.io'&&url.hostname!=='www.addrevenue.io') continue;
+      const advertiserId=url.searchParams.get('a');
+      const channelId=url.searchParams.get('c');
+      if(!/^\d+$/.test(advertiserId||'')||!/^\d+$/.test(channelId||'')) continue;
+      partners.push({name,advertiserId,channelId});
+    }catch{
+      // Invalid links remain the responsibility of partner-health; do not infer status here.
+    }
+  }
+  return partners;
+}
+
+export function normalizeRelation(relation){
+  const programs=(Array.isArray(relation?.programs)?relation.programs:[]).map(program=>({
+    id:String(program?.id??''),
+    name:String(program?.name||'Okänt program'),
+    status:String(program?.status||'').toLowerCase()||'unknown',
+  }));
+  return {
+    advertiserId:String(relation?.advertiserId??''),
+    advertiserName:String(relation?.advertiserName||'Okänd annonsör'),
+    channelId:String(relation?.channelId??''),
+    status:String(relation?.status||'').toLowerCase()||'unknown',
+    updated:String(relation?.updated||''),
+    programs,
+  };
+}
+
+export function reconcileConfiguredPartners(configuredPartners,relations){
+  const byKey=new Map();
+  for(const relation of relations){
+    const key=`${relation.advertiserId}|${relation.channelId}`;
+    const current=byKey.get(key);
+    if(!current||relation.status==='active') byKey.set(key,relation);
+  }
+  return configuredPartners.map(partner=>{
+    const relation=byKey.get(`${partner.advertiserId}|${partner.channelId}`);
+    if(!relation){
+      return {...partner,status:'UNKNOWN',relationStatus:'unknown',activePrograms:0,programs:[],updated:''};
+    }
+    const activePrograms=relation.programs.filter(program=>program.status==='active');
+    const status=relation.status!=='active'
+      ? 'VERIFIED_RELATION_INACTIVE'
+      :activePrograms.length
+        ?'VERIFIED_ACTIVE'
+        :'RELATION_ACTIVE_PROGRAM_UNKNOWN';
+    return {
+      ...partner,
+      advertiserName:relation.advertiserName,
+      status,
+      relationStatus:relation.status,
+      activePrograms:activePrograms.length,
+      programs:relation.programs,
+      updated:relation.updated,
+    };
+  });
+}
+
+export function configuredPartnerSummary(rows){
+  return {
+    configured:rows.length,
+    verifiedActive:rows.filter(row=>row.status==='VERIFIED_ACTIVE').length,
+    verifiedInactive:rows.filter(row=>row.status==='VERIFIED_RELATION_INACTIVE').length,
+    unknown:rows.filter(row=>row.status==='UNKNOWN'||row.status==='RELATION_ACTIVE_PROGRAM_UNKNOWN').length,
+  };
+}
+
 function keyOf(item){
   return [item.advertiserId,item.programId,item.currency].join('|');
 }
@@ -229,6 +305,25 @@ export function toMarkdown(report){
     for(const row of report.rows){
       const tx=row.approvedTransactions+row.pendingTransactions+row.deniedTransactions+row.otherTransactions;
       lines.push(`| ${row.advertiserName.replace(/\|/g,'/')} | ${row.programName.replace(/\|/g,'/')} | ${row.clicks} | ${row.approvedTransactions} | ${row.pendingTransactions} | ${row.deniedTransactions} | ${money(row.approvedCommission,row.currency)} | ${money(row.approvedRevenuePerClick,row.currency)} | ${row.formatTaggedTransactions}/${tx} |`);
+    }
+    lines.push('');
+  }
+
+  if(Array.isArray(report.configuredPartners)){
+    const summary=report.configuredPartnerSummary||configuredPartnerSummary(report.configuredPartners);
+    lines.push(
+      '## Konfigurerade partnerprogram',
+      '',
+      `- Konfigurerade Addrevenue-partners: **${summary.configured}**`,
+      `- Verifierat aktiv relation + aktivt program: **${summary.verifiedActive}**`,
+      `- Verifierat inaktiv relation: **${summary.verifiedInactive}**`,
+      `- Programstatus UNKNOWN: **${summary.unknown}**`,
+      '',
+      '| Partner | Relationsstatus | Aktiva program | Bedömning |',
+      '| --- | --- | ---: | --- |'
+    );
+    for(const partner of report.configuredPartners){
+      lines.push(`| ${partner.name.replace(/\|/g,'/')} | ${partner.relationStatus} | ${partner.activePrograms} | ${partner.status} |`);
     }
     lines.push('');
   }
