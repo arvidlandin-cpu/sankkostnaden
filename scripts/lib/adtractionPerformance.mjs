@@ -9,6 +9,90 @@ export function dateRange(days=30,now=new Date()){
   return {from:from.toISOString().slice(0,10),to:to.toISOString().slice(0,10),days:safe};
 }
 
+
+function parseAdtractionTrackingUrl(value){
+  try{
+    const url=new URL(String(value||''));
+    const adId=url.searchParams.get('a')||'';
+    const channelId=url.searchParams.get('as')||'';
+    return /^\d+$/.test(adId)&&/^\d+$/.test(channelId)?{adId,channelId}:null;
+  }catch{
+    return null;
+  }
+}
+
+export function parseConfiguredAdtractionPartners(source){
+  const partners=[];
+  for(const line of String(source||'').split('\n')){
+    if(!line.includes("status:'active'")) continue;
+    const name=line.match(/name:'([^']+)'/)?.[1];
+    const trackingUrl=line.match(/\btrackingUrl:'([^']+)'/)?.[1];
+    const tracking=parseAdtractionTrackingUrl(trackingUrl);
+    if(!name||!tracking) continue;
+    partners.push({name,adId:tracking.adId,channelId:tracking.channelId});
+  }
+  return partners;
+}
+
+export function normalizeAdtractionProgram(program,channelId){
+  const tracking=parseAdtractionTrackingUrl(program?.trackingURL||program?.trackingUrl);
+  const approvalStatus=Number(program?.approvalStatus);
+  const programStatus=Number(program?.status);
+  return {
+    adId:/^\d+$/.test(String(program?.adId||''))?String(program.adId):'',
+    channelId:String(channelId||''),
+    trackingAdId:tracking?.adId||'',
+    trackingChannelId:tracking?.channelId||'',
+    approvalStatus:Number.isFinite(approvalStatus)?approvalStatus:null,
+    programStatus:Number.isFinite(programStatus)?programStatus:null,
+    activeCommissions:Array.isArray(program?.commissions)?program.commissions.length:0,
+  };
+}
+
+export function reconcileConfiguredPartners(configuredPartners,programs){
+  return configuredPartners.map(partner=>{
+    const matches=programs.filter(program=>program.adId===partner.adId&&program.channelId===partner.channelId);
+    let status='UNKNOWN';
+    let approvalStatus=null;
+    let programStatus=null;
+    let activeCommissions=0;
+    if(matches.length===1){
+      const match=matches[0];
+      approvalStatus=match.approvalStatus;
+      programStatus=match.programStatus;
+      activeCommissions=match.activeCommissions;
+      if(approvalStatus===0||approvalStatus===2||programStatus===3){
+        status='VERIFIED_INACTIVE';
+      }else if(
+        approvalStatus===1&&
+        programStatus===0&&
+        match.trackingAdId===partner.adId&&
+        match.trackingChannelId===partner.channelId
+      ){
+        status='VERIFIED_ACTIVE';
+      }
+    }
+    return {
+      name:partner.name,
+      adId:partner.adId,
+      channelId:partner.channelId,
+      status,
+      approvalStatus,
+      programStatus,
+      activeCommissions,
+    };
+  });
+}
+
+export function configuredPartnerSummary(partners){
+  return {
+    configured:partners.length,
+    verifiedActive:partners.filter(partner=>partner.status==='VERIFIED_ACTIVE').length,
+    verifiedInactive:partners.filter(partner=>partner.status==='VERIFIED_INACTIVE').length,
+    unknown:partners.filter(partner=>partner.status==='UNKNOWN').length,
+  };
+}
+
 export function normalizeAdtractionTransaction(transaction){
   const statusNumber=Number(transaction?.transactionStatus);
   const status=statusNumber===1?'approved'
@@ -241,6 +325,26 @@ export function toMarkdown(report){
     `- Signalstatus: **${a.status}**`,
     '',
   ];
+
+
+  if(report.configuredPartnerSummary){
+    const summary=report.configuredPartnerSummary;
+    lines.push(
+      '## Konfigurerad programstatus',
+      '',
+      `- Konfigurerade Adtraction-partners: **${summary.configured}**`,
+      `- Verifierat aktiva: **${summary.verifiedActive}**`,
+      `- Verifierat inaktiva/stängande: **${summary.verifiedInactive}**`,
+      `- UNKNOWN: **${summary.unknown}**`,
+      '',
+      '| Partner | Programstatus | Godkännande | Driftstatus | Aktiva provisionstyper |',
+      '| --- | --- | ---: | ---: | ---: |'
+    );
+    for(const partner of report.configuredPartners||[]){
+      lines.push(`| ${partner.name.replace(/\|/g,'/')} | ${partner.status} | ${partner.approvalStatus??'UNKNOWN'} | ${partner.programStatus??'UNKNOWN'} | ${partner.activeCommissions} |`);
+    }
+    lines.push('');
+  }
 
   if(report.rows.length){
     lines.push(
