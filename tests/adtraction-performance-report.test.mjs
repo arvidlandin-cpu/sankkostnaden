@@ -4,9 +4,13 @@ import {
   aggregatePerformance,
   aggregateTotals,
   attributionCoverage,
+  configuredPartnerSummary,
   dateRange,
   normalizeAdtractionClick,
+  normalizeAdtractionProgram,
   normalizeAdtractionTransaction,
+  parseConfiguredAdtractionPartners,
+  reconcileConfiguredPartners,
   toMarkdown,
 } from '../scripts/lib/adtractionPerformance.mjs';
 
@@ -167,4 +171,62 @@ test('untagged approved commission is never attributed to tagged clicks',()=>{
     assert.equal(value.taggedApprovedConversionRate,null);
     assert.equal(value.matchedApprovedTransactions,null);
   }
+});
+
+
+test('parses only active configured Adtraction links with exact ad and channel IDs',()=>{
+  const source=[
+    "{ name:'Active', trackingUrl:'https://go.example/t/t?a=101&as=202&t=2', status:'active' },",
+    "{ name:'Addrevenue', trackingUrl:'https://addrevenue.io/t?a=303&c=404', status:'active' },",
+    "{ name:'Pending', trackingUrl:'https://go.example/t/t?a=505&as=606', status:'pending' },",
+  ].join('\n');
+  assert.deepEqual(parseConfiguredAdtractionPartners(source),[
+    {name:'Active',adId:'101',channelId:'202'},
+  ]);
+});
+
+test('reconciles active, closing, rejected and missing programs fail-closed',()=>{
+  const configured=[
+    {name:'Active',adId:'101',channelId:'202'},
+    {name:'Closing',adId:'102',channelId:'202'},
+    {name:'Rejected',adId:'103',channelId:'202'},
+    {name:'Missing',adId:'104',channelId:'202'},
+  ];
+  const programs=[
+    normalizeAdtractionProgram({adId:101,approvalStatus:1,status:0,trackingURL:'https://go.example/t/t?a=101&as=202',commissions:[{}]},'202'),
+    normalizeAdtractionProgram({adId:102,approvalStatus:1,status:3,commissions:[]},'202'),
+    normalizeAdtractionProgram({adId:103,approvalStatus:0,status:0,commissions:[]},'202'),
+  ];
+  const rows=reconcileConfiguredPartners(configured,programs);
+  assert.deepEqual(rows.map(row=>row.status),[
+    'VERIFIED_ACTIVE','VERIFIED_INACTIVE','VERIFIED_INACTIVE','UNKNOWN',
+  ]);
+  assert.deepEqual(configuredPartnerSummary(rows),{
+    configured:4,verifiedActive:1,verifiedInactive:2,unknown:1,
+  });
+});
+
+test('duplicate programs and tracking identifiers for another channel remain UNKNOWN',()=>{
+  const configured=[{name:'Example',adId:'101',channelId:'202'}];
+  const duplicate=[
+    normalizeAdtractionProgram({adId:101,approvalStatus:1,status:0,trackingURL:'https://go.example/t/t?a=101&as=202'},'202'),
+    normalizeAdtractionProgram({adId:101,approvalStatus:1,status:0,trackingURL:'https://go.example/t/t?a=101&as=202'},'202'),
+  ];
+  assert.equal(reconcileConfiguredPartners(configured,duplicate)[0].status,'UNKNOWN');
+  const wrongChannel=[
+    normalizeAdtractionProgram({adId:101,approvalStatus:1,status:0,trackingURL:'https://go.example/t/t?a=101&as=999'},'202'),
+  ];
+  assert.equal(reconcileConfiguredPartners(configured,wrongChannel)[0].status,'UNKNOWN');
+});
+
+test('program status output never persists raw tracking URLs or secret-like values',()=>{
+  const raw={adId:101,approvalStatus:1,status:0,trackingURL:'https://go.example/t/t?a=101&as=202&epi=secret',commissions:[{}]};
+  const row=reconcileConfiguredPartners(
+    [{name:'Example',adId:'101',channelId:'202'}],
+    [normalizeAdtractionProgram(raw,'202')]
+  )[0];
+  const json=JSON.stringify(row);
+  assert.doesNotMatch(json,/https:\/\//);
+  assert.doesNotMatch(json,/secret/);
+  assert.equal(row.status,'VERIFIED_ACTIVE');
 });
