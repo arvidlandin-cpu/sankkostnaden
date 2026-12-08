@@ -28,6 +28,20 @@ for(const width of [390,1440]){
      const canonical=page.locator('link[rel=canonical]');
      await expect(canonical).toHaveAttribute('href','https://sankkostnaden.se'+path);
      expect(await page.evaluate(()=>Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+     if(name==='sa-jamfor-vi'){
+       const article=page.locator('article');
+       await expect(article.getByRole('heading',{name:'Fortsätt med din jämförelse',exact:true})).toBeVisible();
+       const expectedPaths=[
+         '/elavtal/jamfor-elavtal/',
+         '/bredband/',
+         '/mobil/',
+         '/forsakring/jamfor-forsakring/',
+         '/verktyg/hushallskostnadskollen/',
+       ];
+       const articleHrefs=await article.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+       for(const expectedPath of expectedPaths) expect(articleHrefs).toContain(expectedPath);
+       await expect(article.locator('a[rel~="sponsored"]')).toHaveCount(0);
+     }
      await page.screenshot({path:'test-results/p0r-trust-page-evidence/'+name+'-'+width+'-firstscreen.png',fullPage:false,animations:'disabled'});
      await page.screenshot({path:'test-results/p0r-trust-page-evidence/'+name+'-'+width+'-fullpage.png',fullPage:true,animations:'disabled'});
    }
