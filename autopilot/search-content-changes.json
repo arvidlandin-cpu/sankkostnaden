@@ -15,6 +15,15 @@
       "evidenceCommit": "927f9822c44ce2bc8bd180f5a68f888ba723a43c"
     },
     {
+      "url": "https://sankkostnaden.se/sa-jamfor-vi/",
+      "lastmod": "2026-12-08",
+      "reason": "The comparison-method page gained reviewed internal paths to existing electricity, broadband, mobile and insurance comparisons plus the household-cost tool, removing a measured organic-landing dead end without changing partner routing or disclosure.",
+      "sourcePaths": [
+        "pages/sa-jamfor-vi.tsx"
+      ],
+      "evidenceCommit": "c9cb97ef58aa545f824488a518d8833678c8f310"
+    },
+    {
       "url": "https://sankkostnaden.se/app/",
       "lastmod": "2026-10-09",
       "reason": "Page-specific questions, answer options and result explanations were rewritten for truthful, clearer guidance.",
