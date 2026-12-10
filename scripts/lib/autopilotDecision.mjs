@@ -193,9 +193,10 @@ function attributionActions({addrevenue,adtraction,policy}){
   const repairBelow=num(policy?.thresholds?.attribution?.repairBelowCoverage)||0.5;
   const actions=[];
 
-  const addCoverageAction=({network,sample,tagged,coverage,matchStatus,label})=>{
+  const addCoverageAction=({network,sample,tagged,coverage,matchStatus,label,actionOnUnknownMatch=true})=>{
     if(sample<minSample||coverage>=repairBelow)return;
     const verified=String(matchStatus||'').toLowerCase()==='verified';
+    if(!verified&&!actionOnUnknownMatch)return;
     actions.push(action(
       verified?'ATTRIBUTION_REPAIR':'ATTRIBUTION_RECONCILIATION_REQUIRED',
       verified?100:90,
@@ -214,6 +215,7 @@ function attributionActions({addrevenue,adtraction,policy}){
     coverage:num(a.tagCoverage),
     matchStatus:a.firstPartyMatchStatus,
     label:'Adtraction EPI',
+    actionOnUnknownMatch:false,
   });
 
   const r=addrevenue?.attributionCoverage;
