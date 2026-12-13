@@ -48,7 +48,7 @@ test('never compares a filled offer against an empty offer', async ({ page }) =>
   await page.goto(commercialRoute);
   await fillOfferA(page);
 
-  await expect(page.getByTestId('comparison-result')).toContainText('Fyll i det andra alternativet också');
+  await expect(page.getByTestId('comparison-result')).toContainText('Komplettera uppgifterna innan vi jämför');
   await expect(page.getByTestId('comparison-result')).not.toContainText('billigare första året');
   await expect(page.getByTestId('first-year-commercial-cta')).toHaveCount(0);
 });
@@ -101,6 +101,57 @@ test('campaign period is capped at 12 months', async ({ page }) => {
   await inputs.nth(1).fill('24');
   await inputs.nth(2).fill('999');
   await expect(page.getByTestId('offer-a-total')).toContainText('1 200');
+});
+
+test('advanced broadband comparison never treats a blank regular price as zero', async ({ page }) => {
+  await page.goto(broadbandRoute);
+  await page.getByRole('button', {name: /Exakt med kampanjer och avgifter/}).click();
+
+  const current = page.getByTestId('offer-a').locator('input[type="number"]');
+  await current.nth(2).fill('549');
+
+  const alternative = page.getByTestId('offer-b').locator('input[type="number"]');
+  await alternative.nth(0).fill('299');
+  await alternative.nth(1).fill('6');
+  await alternative.nth(4).fill('499');
+
+  await expect(page.getByTestId('offer-b-total')).toHaveCount(0);
+  await expect(page.getByTestId('offer-b-missing')).toContainText('ordinarie pris efter kampanjen');
+  await expect(page.getByTestId('comparison-result')).toContainText('ordinarie pris efter kampanjen');
+  await expect(page.getByTestId('comparison-result')).not.toContainText('billigare första året');
+  await expect(page.getByTestId('first-year-commercial-cta')).toHaveCount(0);
+});
+
+test('advanced broadband comparison calculates the documented 12-month example', async ({ page }) => {
+  await page.goto(broadbandRoute);
+  await page.getByRole('button', {name: /Exakt med kampanjer och avgifter/}).click();
+
+  const current = page.getByTestId('offer-a').locator('input[type="number"]');
+  await current.nth(2).fill('549');
+
+  const alternative = page.getByTestId('offer-b').locator('input[type="number"]');
+  await alternative.nth(0).fill('299');
+  await alternative.nth(1).fill('6');
+  await alternative.nth(2).fill('599');
+  await alternative.nth(4).fill('499');
+
+  await expect(page.getByTestId('offer-a-total')).toContainText('6 588');
+  await expect(page.getByTestId('offer-b-total')).toContainText('5 887');
+  await expect(page.getByTestId('comparison-result')).toContainText('701 kr');
+  await expect(page.getByTestId('comparison-result')).toContainText('Alternativ B');
+});
+
+test('a 12-month campaign may show first-year cost while post-campaign price is unknown', async ({ page }) => {
+  await page.goto(broadbandRoute);
+  await page.getByRole('button', {name: /Exakt med kampanjer och avgifter/}).click();
+
+  const alternative = page.getByTestId('offer-b').locator('input[type="number"]');
+  await alternative.nth(0).fill('299');
+  await alternative.nth(1).fill('12');
+
+  await expect(page.getByTestId('offer-b-total')).toContainText('3 588');
+  await expect(page.getByTestId('offer-b-monthly')).toContainText('Pris okänt');
+  await expect(page.getByTestId('offer-b-missing')).toHaveCount(0);
 });
 
 
@@ -257,3 +308,4 @@ for(const width of [360,390,430,1024,1440]){
     await page.screenshot({path:`test-results/screenshots/premium-first-year-${info.project.name}-${width}.png`,fullPage:true});
   });
 }
+
