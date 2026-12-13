@@ -6,7 +6,14 @@ import { emitAnalyticsEvent } from '../../lib/clientAttribution';
 import styles from '../../styles/FirstYearCostCalculator.module.css';
 import FirstYearTimeline from '../FirstYearTimeline';
 
-type Offer = FirstYearCostInput & { name: string };
+type Offer = {
+  name: string;
+  campaignPrice: number | null;
+  campaignMonths: number | null;
+  regularPrice: number | null;
+  monthlyExtras: number | null;
+  oneTimeFees: number | null;
+};
 
 type Props = {
   initialJourney?: 'choose' | 'prices';
@@ -22,11 +29,11 @@ type Props = {
 
 const emptyOffer = (name: string): Offer => ({
   name,
-  campaignPrice: 0,
-  campaignMonths: 0,
-  regularPrice: 0,
-  monthlyExtras: 0,
-  oneTimeFees: 0,
+  campaignPrice: null,
+  campaignMonths: null,
+  regularPrice: null,
+  monthlyExtras: null,
+  oneTimeFees: null,
 });
 
 const money = new Intl.NumberFormat('sv-SE', {
@@ -36,21 +43,45 @@ const money = new Intl.NumberFormat('sv-SE', {
 });
 
 function toNumber(value: string) {
+  if (value.trim() === '') return null;
   const parsed = Number(value.replace(',', '.'));
-  return Number.isFinite(parsed) ? parsed : 0;
+  return Number.isFinite(parsed) ? Math.max(0, parsed) : null;
 }
 
 function hasOfferData(offer: Offer) {
-  return offer.campaignPrice > 0 || offer.regularPrice > 0 || offer.monthlyExtras > 0 || offer.oneTimeFees > 0;
+  return [offer.campaignPrice, offer.campaignMonths, offer.regularPrice, offer.monthlyExtras, offer.oneTimeFees]
+    .some(value => value !== null);
+}
+
+function missingOfferFields(offer: Offer, advanced: boolean) {
+  if (!advanced) return offer.regularPrice === null ? ['ordinarie månadspris'] : [];
+
+  const missing: string[] = [];
+  const hasCampaignPrice = offer.campaignPrice !== null;
+  const hasCampaignMonths = offer.campaignMonths !== null && offer.campaignMonths > 0;
+
+  if (hasCampaignPrice && offer.campaignMonths === null) missing.push('antal kampanjmånader');
+  if (hasCampaignMonths && offer.campaignPrice === null) missing.push('kampanjpris');
+  if ((!hasCampaignMonths || (offer.campaignMonths ?? 0) < 12) && offer.regularPrice === null) {
+    missing.push('ordinarie pris efter kampanjen');
+  }
+
+  return missing;
 }
 
 /** In quick mode never include fees or promotional rates hidden from the visitor. */
 function visibleCostInput(offer: Offer, advanced: boolean): FirstYearCostInput {
-  if (advanced) return offer;
+  if (advanced) return {
+    campaignPrice: offer.campaignPrice ?? 0,
+    campaignMonths: offer.campaignMonths ?? 0,
+    regularPrice: offer.regularPrice ?? 0,
+    monthlyExtras: offer.monthlyExtras ?? 0,
+    oneTimeFees: offer.oneTimeFees ?? 0,
+  };
   return {
     campaignPrice: 0,
     campaignMonths: 0,
-    regularPrice: offer.regularPrice,
+    regularPrice: offer.regularPrice ?? 0,
     monthlyExtras: 0,
     oneTimeFees: 0,
   };
@@ -64,8 +95,8 @@ function Field({
   max,
 }: {
   label: string;
-  value: number;
-  onChange: (value: number) => void;
+  value: number | null;
+  onChange: (value: number | null) => void;
   suffix?: string;
   max?: number;
 }) {
@@ -79,7 +110,7 @@ function Field({
           max={max}
           step='1'
           inputMode='decimal'
-          value={value || ''}
+          value={value ?? ''}
           onChange={event => onChange(toNumber(event.target.value))}
         />
         <b>{suffix}</b>
@@ -101,7 +132,10 @@ function OfferCard({
 }) {
   const result = useMemo(() => calculateFirstYearCost(visibleCostInput(offer, advanced)), [offer, advanced]);
 
-  const update = (key: keyof FirstYearCostInput, value: number) => {
+  const missing = missingOfferFields(offer, advanced);
+  const valid = missing.length === 0;
+
+  const update = (key: keyof FirstYearCostInput, value: number | null) => {
     setOffer({ ...offer, [key]: value });
   };
 
@@ -125,24 +159,29 @@ function OfferCard({
         <Field label='Engångsavgifter totalt' value={offer.oneTimeFees} onChange={value => update('oneTimeFees', value)} />
       </div>}
 
-      {offer.regularPrice > 0 && <div className={styles.result}>
+      {valid && hasOfferData(offer) && <div className={styles.result}>
         <div>
           <span>Första året</span>
           <strong data-testid={`${testId}-total`}>{money.format(result.total)}</strong>
         </div>
         <div>
-          <span>Effektiv kostnad / mån</span>
-          <strong data-testid={`${testId}-monthly`}>{money.format(result.effectiveMonthly)}</strong>
+          <span>{advanced && (offer.campaignMonths ?? 0) >= 12 && offer.regularPrice === null ? 'Efter kampanjen' : 'Effektiv kostnad / mån'}</span>
+          <strong data-testid={`${testId}-monthly`}>{advanced && (offer.campaignMonths ?? 0) >= 12 && offer.regularPrice === null ? 'Pris okänt' : money.format(result.effectiveMonthly)}</strong>
         </div>
       </div>}
 
-      {advanced && <details className={styles.breakdown}>
+      {advanced && valid && hasOfferData(offer) && <details className={styles.breakdown}>
         <summary>Visa beräkningen</summary>
-        <p>{result.campaignMonths} kampanjmån × {money.format(offer.campaignPrice)} = {money.format(result.campaignCost)}</p>
-        <p>{result.regularMonths} ordinarie mån × {money.format(offer.regularPrice)} = {money.format(result.regularCost)}</p>
+        <p>{result.campaignMonths} kampanjmån × {money.format(offer.campaignPrice ?? 0)} = {money.format(result.campaignCost)}</p>
+        <p>{result.regularMonths} ordinarie mån × {money.format(offer.regularPrice ?? 0)} = {money.format(result.regularCost)}</p>
         <p>Övrigt per månad × 12 = {money.format(result.extrasCost)}</p>
         <p>Engångsavgifter = {money.format(result.oneTimeFees)}</p>
       </details>}
+
+      {advanced && hasOfferData(offer) && !valid && <div className={styles.breakdown} data-testid={`${testId}-missing`}>
+        <strong>Komplettera innan vi räknar:</strong>
+        <p>{missing.join(', ')}.</p>
+      </div>}
     </section>
   );
 }
@@ -178,7 +217,9 @@ export default function FirstYearCostCalculator({
   const resultB = useMemo(() => calculateFirstYearCost(visibleCostInput(b, advanced)), [b, advanced]);
   const hasA = hasOfferData(a);
   const hasB = hasOfferData(b);
-  const readyToCompare = journey === 'prices' && (advanced ? (hasA && hasB) : (a.regularPrice > 0 && b.regularPrice > 0));
+  const missingA = missingOfferFields(a, advanced);
+  const missingB = missingOfferFields(b, advanced);
+  const readyToCompare = journey === 'prices' && hasA && hasB && missingA.length === 0 && missingB.length === 0;
   const difference = readyToCompare ? Math.abs(resultA.total - resultB.total) : 0;
   const cheaper = readyToCompare && resultA.total !== resultB.total ? (resultA.total < resultB.total ? a.name : b.name) : null;
 
@@ -189,7 +230,6 @@ export default function FirstYearCostCalculator({
       source,
       category,
       mode: advanced ? 'exact' : 'quick',
-      difference_band: difference < 1000 ? 'under_1000' : difference < 5000 ? '1000_4999' : '5000_plus',
     });
   }, [advanced, category, difference, readyToCompare, source]);
 
@@ -253,8 +293,10 @@ export default function FirstYearCostCalculator({
           ) : !readyToCompare ? (
             <>
               <span>NÄSTA STEG</span>
-              <h2>Fyll i det andra alternativet också.</h2>
-              <p>Då kan vi jämföra båda erbjudandena över exakt samma tolv månader.</p>
+              <h2>Komplettera uppgifterna innan vi jämför.</h2>
+              <p>{!hasA || !hasB
+                ? 'Fyll i båda alternativen så jämför vi samma tolv månader.'
+                : `Saknas: ${[missingA.length ? `${a.name}: ${missingA.join(', ')}` : '', missingB.length ? `${b.name}: ${missingB.join(', ')}` : ''].filter(Boolean).join('. ')}.`}</p>
             </>
           ) : difference === 0 ? (
             <>
@@ -288,3 +330,4 @@ export default function FirstYearCostCalculator({
     </>
   );
 }
+
