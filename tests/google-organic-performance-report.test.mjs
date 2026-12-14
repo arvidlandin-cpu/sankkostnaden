@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { collectAdditionalContentObservations, priorityInspectionUrls } from '../scripts/google-organic-performance-report.mjs';
+import { broadbandDecisionEvents, broadbandDecisionGa4Requests, broadbandDecisionPath, collectAdditionalContentObservations, priorityInspectionUrls } from '../scripts/google-organic-performance-report.mjs';
 import { buildDailyReport, dailyReportMarkdown } from '../scripts/lib/dailyReport.mjs';
 import {
   dateRange,
@@ -23,6 +23,25 @@ import {
   collectGscContentObservation,
   toMarkdown,
 } from '../scripts/lib/googleOrganicPerformance.mjs';
+
+test('broadband decision measurement uses the exact tool path and unique users without values',()=>{
+  const requests=broadbandDecisionGa4Requests();
+  assert.equal(broadbandDecisionPath,'/verktyg/forstaarskostnad-bredband/');
+  assert.deepEqual(broadbandDecisionEvents,['broadband_contract_start','broadband_contract_result']);
+  assert.equal(requests.length,2);
+  assert.deepEqual(requests.map(request=>request.metrics),[
+    [{name:'eventCount'},{name:'totalUsers'}],
+    [{name:'eventCount'},{name:'totalUsers'}],
+  ]);
+  assert.deepEqual(requests[0].dimensions,[{name:'eventName'},{name:'pagePath'}]);
+  assert.deepEqual(requests[1].dimensions,[{name:'eventName'},{name:'sessionDefaultChannelGroup'}]);
+  for(const request of requests){
+    const serialized=JSON.stringify(request);
+    assert.ok(serialized.includes(broadbandDecisionPath));
+    for(const event of broadbandDecisionEvents)assert.ok(serialized.includes(event));
+    assert.ok(!serialized.match(/price|amount|cost|value/i));
+  }
+});
 
 test('date range is inclusive and ends one day before now',()=>{
   const range=dateRange(30,new Date('2026-10-07T12:00:00Z'),1);
