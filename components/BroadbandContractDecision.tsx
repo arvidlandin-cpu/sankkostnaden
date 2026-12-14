@@ -232,6 +232,7 @@ export default function BroadbandContractDecision({ after }: { after?: React.Rea
             <div><span>Behålla</span><strong data-testid='stay-total'>{money.format(result.stayTotal)}</strong></div>
             <div><span>Byta</span><strong data-testid='switch-total'>{money.format(result.switchTotal)}</strong></div>
           </div>
+          <p data-testid='post-campaign-price'>Pris efter kampanjen: {values.months === 12 && values.regular === null ? 'okänt' : `${money.format(values.regular ?? values.campaign ?? 0)} / mån`}.</p>
           {result.overlapCost > 0 && <p>Byteskostnaden innehåller {form.overlapMonths} bekräftade överlappsmånader, totalt {money.format(result.overlapCost)}, exakt en gång.</p>}
           <div className={styles.breakEven}>
             <span>DIN FÖRHANDLINGSBRYTPUNKT</span>
