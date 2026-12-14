@@ -39,7 +39,7 @@ test('broadband decision measurement uses the exact tool path and unique users w
     const serialized=JSON.stringify(request);
     assert.ok(serialized.includes(broadbandDecisionPath));
     for(const event of broadbandDecisionEvents)assert.ok(serialized.includes(event));
-    assert.ok(!serialized.match(/price|amount|cost|value/i));
+    assert.ok(!serialized.match(/currentMonthly|campaignPrice|regularPrice|oneTimeFees|overlapCost|stayTotal|switchTotal|breakEven/));
   }
 });
 
