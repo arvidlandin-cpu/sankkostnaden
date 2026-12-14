@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const route = '/verktyg/forstaarskostnad-bredband/?qa=1';
+const route = '/verktyg/forstaarskostnad/?qa=1';
 
 async function openPrices(page: Page, exact = true) {
   await page.goto(route);
@@ -47,7 +47,7 @@ test('twelve months reconcile campaign, ordinary price and separately charged fe
   const monthly = await page.locator('[data-testid^="timeline-month-0-"]').evaluateAll(elements => elements.reduce((sum, element) => sum + Number(element.getAttribute('data-base')) + Number(element.getAttribute('data-extras')), 0));
   expect(monthly).toBe(3888);
   expect(monthly + 299).toBe(4187);
-  await expect(page.getByTestId('first-year-commercial-cta')).toHaveAttribute('href', '#commercial-broadband-options');
+  await expect(page.getByTestId('first-year-commercial-cta')).toHaveAttribute('href', '#commercial-mobile-options');
 });
 
 test('recurring extras belong to every month while fee stays outside month twelve', async ({ page }) => {
