@@ -103,55 +103,40 @@ test('campaign period is capped at 12 months', async ({ page }) => {
   await expect(page.getByTestId('offer-a-total')).toContainText('1 200');
 });
 
-test('advanced broadband comparison never treats a blank regular price as zero', async ({ page }) => {
-  await page.goto(broadbandRoute);
-  await page.getByRole('button', {name: /Exakt med kampanjer och avgifter/}).click();
+test('broadband decision never treats a blank post-campaign price as zero', async ({ page }) => {
+  await page.goto(broadbandRoute + '?qa=1');
+  await page.getByLabel('Nuvarande månadspris').fill('549');
+  await page.getByLabel('Erbjudandepris per månad').fill('299');
+  await page.getByLabel('Antal månader med priset').fill('6');
+  await page.getByLabel('Start-, frakt- och routeravgifter').fill('499');
+  await page.getByLabel('Jag har bekräftat att bytet kan ske').check();
+  await page.getByLabel('Nej, ingen dubbel kostnad').check();
 
-  const current = page.getByTestId('offer-a').locator('input[type="number"]');
-  await current.nth(2).fill('549');
-
-  const alternative = page.getByTestId('offer-b').locator('input[type="number"]');
-  await alternative.nth(0).fill('299');
-  await alternative.nth(1).fill('6');
-  await alternative.nth(4).fill('499');
-
-  await expect(page.getByTestId('offer-b-total')).toHaveCount(0);
-  await expect(page.getByTestId('offer-b-missing')).toContainText('ordinarie pris efter kampanjen');
-  await expect(page.getByTestId('comparison-result')).toContainText('ordinarie pris efter kampanjen');
-  await expect(page.getByTestId('comparison-result')).not.toContainText('billigare första året');
-  await expect(page.getByTestId('first-year-commercial-cta')).toHaveCount(0);
+  await expect(page.getByTestId('broadband-decision-result')).toContainText('ordinarie pris efter kampanjen');
+  await expect(page.getByTestId('broadband-decision-result')).not.toContainText('billigare under 12 månader');
+  await expect(page.getByTestId('broadband-decision-partners')).toHaveCount(0);
 });
 
-test('advanced broadband comparison calculates the documented 12-month example', async ({ page }) => {
-  await page.goto(broadbandRoute);
-  await page.getByRole('button', {name: /Exakt med kampanjer och avgifter/}).click();
+test('broadband decision keeps its running example visibly separate', async ({ page }) => {
+  await page.goto(broadbandRoute + '?qa=1');
+  await page.getByRole('button', { name: /Visa ett färdigt exempel/ }).click();
 
-  const current = page.getByTestId('offer-a').locator('input[type="number"]');
-  await current.nth(2).fill('549');
-
-  const alternative = page.getByTestId('offer-b').locator('input[type="number"]');
-  await alternative.nth(0).fill('299');
-  await alternative.nth(1).fill('6');
-  await alternative.nth(2).fill('599');
-  await alternative.nth(4).fill('499');
-
-  await expect(page.getByTestId('offer-a-total')).toContainText('6 588');
-  await expect(page.getByTestId('offer-b-total')).toContainText('5 887');
-  await expect(page.getByTestId('comparison-result')).toContainText('701 kr');
-  await expect(page.getByTestId('comparison-result')).toContainText('Alternativ B');
+  await expect(page.getByTestId('broadband-decision-result')).toContainText('EXEMPEL · INTE DINA UPPGIFTER');
+  await expect(page.getByTestId('stay-total')).toContainText('6 588');
+  await expect(page.getByTestId('switch-total')).toContainText('6 985');
 });
 
-test('a 12-month campaign may show first-year cost while post-campaign price is unknown', async ({ page }) => {
-  await page.goto(broadbandRoute);
-  await page.getByRole('button', {name: /Exakt med kampanjer och avgifter/}).click();
+test('a 12-month broadband campaign may produce a result while the later price is unknown', async ({ page }) => {
+  await page.goto(broadbandRoute + '?qa=1');
+  await page.getByLabel('Nuvarande månadspris').fill('549');
+  await page.getByLabel('Erbjudandepris per månad').fill('299');
+  await page.getByLabel('Antal månader med priset').fill('12');
+  await page.getByLabel('Jag har bekräftat att bytet kan ske').check();
+  await page.getByLabel('Nej, ingen dubbel kostnad').check();
 
-  const alternative = page.getByTestId('offer-b').locator('input[type="number"]');
-  await alternative.nth(0).fill('299');
-  await alternative.nth(1).fill('12');
-
-  await expect(page.getByTestId('offer-b-total')).toContainText('3 588');
-  await expect(page.getByTestId('offer-b-monthly')).toContainText('Pris okänt');
-  await expect(page.getByTestId('offer-b-missing')).toHaveCount(0);
+  await expect(page.getByTestId('switch-total')).toContainText('3 588');
+  await expect(page.getByTestId('post-campaign-price')).toContainText('Pris efter kampanjen: okänt');
+  await expect(page.getByTestId('broadband-decision-partners')).toBeVisible();
 });
 
 
