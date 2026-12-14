@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 const cases = [
-  { category: 'bredband', guide: '/bredband/100-100/?qa=1', path: '/verktyg/forstaarskostnad-bredband/', destination: '#commercial-broadband-options' },
   { category: 'mobil', guide: '/mobil/billigaste-mobilabonnemanget/?qa=1', path: '/verktyg/forstaarskostnad/', destination: '#commercial-mobile-options' },
 ] as const;
 
@@ -53,6 +52,14 @@ for (const entry of cases) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   });
 }
+test('bredband: the existing guide opens the complete contract decision without early partners', async ({ page }) => {
+  await page.goto('/bredband/100-100/?qa=1');
+  await page.getByRole('link', { name: 'Räkna förstaårskostnaden', exact: true }).click();
+  await expect(page).toHaveURL(/\/verktyg\/forstaarskostnad-bredband\//);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Behålla, förhandla eller byta');
+  await expect(page.getByLabel('Nuvarande månadspris')).toBeVisible();
+  await expect(page.getByTestId('broadband-decision-partners')).toHaveCount(0);
+});
 
 test.describe('Server-rendered entry contract', () => {
   test.use({ javaScriptEnabled: false });
@@ -65,6 +72,13 @@ test.describe('Server-rendered entry contract', () => {
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow,noarchive');
     });
   }
+  test('bredband: decision inputs and noindex metadata exist before hydration', async ({ page }) => {
+    await page.goto('/verktyg/forstaarskostnad-bredband/?qa=1');
+    await expect(page.getByLabel('Nuvarande månadspris')).toBeVisible();
+    await expect(page.getByLabel('Erbjudandepris per månad')).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sankkostnaden.se/verktyg/forstaarskostnad-bredband/');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow,noarchive');
+  });
   test('prototype retains its original initial choice and no price fields', async ({ page }) => {
     await page.goto('/experiments/forstaarskostnad/?qa=1');
     await expect(page.getByRole('heading', { name: 'Vad vill du göra?', exact: true })).toBeVisible();
