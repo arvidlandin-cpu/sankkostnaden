@@ -112,6 +112,7 @@ test('broadband decision never treats a blank post-campaign price as zero', asyn
   await page.getByLabel('Jag har bekräftat att bytet kan ske').check();
   await page.getByLabel('Nej, ingen dubbel kostnad').check();
 
+  await expect(page.getByTestId('broadband-decision-result')).toContainText('UNDERLAGET ÄR INTE KLART');
   await expect(page.getByTestId('broadband-decision-result')).toContainText('ordinarie pris efter kampanjen');
   await expect(page.getByTestId('broadband-decision-result')).not.toContainText('billigare under 12 månader');
   await expect(page.getByTestId('broadband-decision-partners')).toHaveCount(0);
