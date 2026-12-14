@@ -32,6 +32,15 @@ const outDir=process.env.REPORT_OUT_DIR||'google-organic-performance-report';
 const rawServiceAccount=process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
 const measurementId=process.env.GA4_MEASUREMENT_ID||'G-E2XTJVY5EX';
 const targetHostname=(process.env.TARGET_HOSTNAME||'sankkostnaden.se').toLowerCase();
+export const broadbandDecisionPath='/verktyg/forstaarskostnad-bredband/';
+export const broadbandDecisionEvents=['broadband_contract_start','broadband_contract_result'];
+
+export function broadbandDecisionGa4Filter(){
+  return {andGroup:{expressions:[
+    {filter:{fieldName:'pagePath',stringFilter:{matchType:'EXACT',value:broadbandDecisionPath,caseSensitive:false}}},
+    {filter:{fieldName:'eventName',inListFilter:{values:broadbandDecisionEvents,caseSensitive:true}}},
+  ]}};
+}
 
 async function postJson(url,accessToken,body){
   return googleJson(url,accessToken,{method:'POST',body:JSON.stringify(body)});
@@ -215,7 +224,7 @@ if(!rawServiceAccount){
     discoverSearchConsoleSite(accessToken),
   ]);
 
-  const [gaTotalsRaw,gaChannelsRaw,gaPagesRaw,gaSourcesRaw,gaEventsRaw,gaEventChannelsRaw,gaLandingChannelsRaw,gaCommercialPageChannelsRaw,gaContentLandingChannelsRaw,gaCampaignSourcesRaw,gaAffiliateClickTotalsRaw,gaAffiliateClicksByChannelRaw,gscTotalsRaw,gscQueriesRaw,gscPagesRaw,gscQueryPagesRaw,gscDailyRaw,gscFinalDailyRaw,gscAppDailyRaw,gscAppQueriesRaw,gscDateQueriesRaw]=await Promise.all([
+  const [gaTotalsRaw,gaChannelsRaw,gaPagesRaw,gaSourcesRaw,gaEventsRaw,gaEventChannelsRaw,gaBroadbandDecisionRaw,gaBroadbandDecisionChannelsRaw,gaLandingChannelsRaw,gaCommercialPageChannelsRaw,gaContentLandingChannelsRaw,gaCampaignSourcesRaw,gaAffiliateClickTotalsRaw,gaAffiliateClicksByChannelRaw,gscTotalsRaw,gscQueriesRaw,gscPagesRaw,gscQueryPagesRaw,gscDailyRaw,gscFinalDailyRaw,gscAppDailyRaw,gscAppQueriesRaw,gscDateQueriesRaw]=await Promise.all([
     runGa4(accessToken,propertyId,{
       metrics:[{name:'sessions'},{name:'activeUsers'},{name:'totalUsers'},{name:'screenPageViews'}],
     }),
@@ -250,6 +259,20 @@ if(!rawServiceAccount){
       dimensionFilter:{filter:{fieldName:'pagePath',stringFilter:{matchType:'EXACT',value:'/app/',caseSensitive:false}}},
       orderBys:[{metric:{metricName:'eventCount'},desc:true}],
       limit:100,
+    }),
+    runGa4(accessToken,propertyId,{
+      dimensions:[{name:'eventName'},{name:'pagePath'}],
+      metrics:[{name:'eventCount'},{name:'totalUsers'}],
+      dimensionFilter:broadbandDecisionGa4Filter(),
+      orderBys:[{metric:{metricName:'eventCount'},desc:true}],
+      limit:20,
+    }),
+    runGa4(accessToken,propertyId,{
+      dimensions:[{name:'eventName'},{name:'sessionDefaultChannelGroup'}],
+      metrics:[{name:'eventCount'},{name:'totalUsers'}],
+      dimensionFilter:broadbandDecisionGa4Filter(),
+      orderBys:[{metric:{metricName:'eventCount'},desc:true}],
+      limit:50,
     }),
     runGa4(accessToken,propertyId,{
       dimensions:[{name:'landingPagePlusQueryString'},{name:'sessionDefaultChannelGroup'}],
@@ -342,6 +365,8 @@ if(!rawServiceAccount){
       },
       appFunnel:normalizeGa4Events(gaEventsRaw).filter(row=>['cost_check_start','cost_check_answer','cost_check_complete','cost_check_quick_path_shown','partner_impression','affiliate_click','cost_check_quick_guide_click','cost_check_next_category','cost_check_scenario','cost_check_cost_added'].includes(row.eventName)),
       appFunnelByChannel:normalizeGa4EventChannels(gaEventChannelsRaw).filter(row=>['cost_check_start','cost_check_answer','cost_check_complete','cost_check_quick_path_shown','partner_impression','affiliate_click','cost_check_quick_guide_click','cost_check_next_category','cost_check_scenario','cost_check_cost_added'].includes(row.eventName)),
+      broadbandDecisionFunnel:normalizeGa4Events(gaBroadbandDecisionRaw).filter(row=>broadbandDecisionEvents.includes(row.eventName)&&row.pagePath===broadbandDecisionPath),
+      broadbandDecisionFunnelByChannel:normalizeGa4EventChannels(gaBroadbandDecisionChannelsRaw).filter(row=>broadbandDecisionEvents.includes(row.eventName)),
       appLandingChannels:normalizeGa4LandingChannels(gaLandingChannelsRaw),
       commercialByPageChannel:normalizeGa4CommercialPageChannels(gaCommercialPageChannelsRaw),
     },
