@@ -200,7 +200,7 @@ jobs:
           check "https://sankkostnaden.se/app/" "Vilket avtal bör du kontrollera först?"
           check "https://sankkostnaden.se/verktyg/hushallskostnadskollen/" "Hushållskostnadskollen"
           check "https://sankkostnaden.se/verktyg/forstaarskostnad/" "Jämför vad två erbjudanden"
-          check "https://sankkostnaden.se/verktyg/forstaarskostnad-bredband/" "Jämför vad två erbjudanden"
+          check "https://sankkostnaden.se/verktyg/forstaarskostnad-bredband/" "Bredbandet blev dyrare. Behålla, förhandla eller byta?"
           check "https://sankkostnaden.se/verktyg/byteskalender/" "När behöver du agera"
           check "https://sankkostnaden.se/verktyg/elavtalskostnad/" "Jämför två elavtal"
           check "https://sankkostnaden.se/mobil/lonar-sig-familjeabonnemang/" "Lönar sig familjeabonnemang"
