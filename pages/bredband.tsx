@@ -48,7 +48,7 @@ export default function Bredband(){
       <Link className='primary' href='/verktyg/forstaarskostnad-bredband/'>Behålla, förhandla eller byta <ArrowRight size={17}/></Link>
       {addressComparison&&<a href={addressComparison.trackingUrl} data-partner={addressComparison.name} data-category='bredband' data-intent='compare' data-placement='broadband_hero_comparison' data-partner-position='1' onClick={()=>emitAnalyticsEvent('broadband_hub_path',{source:'broadband_hero',path:'address_compare'})} target='_blank' rel='sponsored nofollow noopener'>Kontrollera utbud på min adress <ArrowRight size={17}/></a>}
      </div>
-     <p className='fine'><ShieldCheck size={13}/> {addressComparison?'Beslutsverktyget är gratis och sparar inga belopp. Adresskontrollen är en partnerlänk där vi kan få provision.':'Beslutsverktyget är gratis och sparar inga belopp.'}</p>
+     <p className='fine'><ShieldCheck size={13}/> {addressComparison?'Beslutsverktyget är gratis och sparar inga belopp; adressuppgifter hos Bredbandsval lämnas via en partnerlänk där vi kan få provision.':'Beslutsverktyget är gratis och sparar inga belopp.'}</p>
     </div>
    </section>
    <div id='v10-category-lane'><div id='category-partners' style={{scrollMarginTop:90}}><V10CategoryFastLane category='bredband'/></div></div>
