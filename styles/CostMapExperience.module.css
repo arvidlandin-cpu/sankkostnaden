@@ -134,7 +134,7 @@
  .map{align-self:start}
  .panel{align-self:start;margin-top:20px;max-height:740px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#8da4bd var(--map-navy)}
  .title{font-size:clamp(40px,3.95vw,76px);letter-spacing:-.06em}
- .title>span:not(.eyebrow){white-space:nowrap}
+ .title>span:not(.eyebrow){white-space:normal}
  .initialPanel{min-height:390px}
 }
 .footer{background:var(--map-warm)}
