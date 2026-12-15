@@ -146,7 +146,7 @@ export function CostMapExperience() {
 
   return <section className={s.section} aria-label='Kostnadskartan' data-testid='cost-map-journey' data-selected={Boolean(category)}>
     <div className={s.intro}>
-      <h1 className={s.title}><span className={s.eyebrow}>Beslutsverktyg · bredband</span>{' '}<span>Bredbandet blev dyrare?</span>{' '}<span>Räkna innan du byter.</span></h1>
+      <h1 className={s.title}><span className={s.eyebrow}>Sänk kostnaden · beslutsverktyg bredband</span>{' '}<span>Bredbandet blev dyrare?</span>{' '}<span>Räkna innan du byter.</span></h1>
       <p className={s.lead}>Jämför din faktura med ett verkligt erbjudande över samma 12 månader. Få besked om att behålla, förhandla eller byta.</p>
       <Link className={s.primaryDecision} href='/verktyg/forstaarskostnad-bredband/' data-testid='home-broadband-decision'>
         <span><strong>Räkna på mitt bredband</strong><small>Gratis · inga belopp sparas</small></span><ArrowRight size={20} aria-hidden='true'/>
