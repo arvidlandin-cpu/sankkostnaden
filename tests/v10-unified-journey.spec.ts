@@ -9,6 +9,9 @@ for(const width of [360,390,430,1024,1440,1920]){
   await page.setViewportSize({width,height:width<600?844:960});
   const response=await page.goto('/?qa=1',{waitUntil:'domcontentloaded'});
   expect(response?.ok()).toBeTruthy();
+  // The static export can be visible before React has hydrated on fast desktop runs.
+  // Wait for the page to settle before exercising the stateful Cost Map control.
+  await page.waitForLoadState('networkidle');
   await expect(page.locator('main h1')).toHaveCount(1);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sankkostnaden.se/');
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content',/index,follow/);

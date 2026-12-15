@@ -33,7 +33,7 @@ export default function Bredband(){
   <header className={`topbar ${premium.topbar}`}>
    <Link className='brand' href='/'><span className='brandMark'><PiggyBank size={22}/></span><span>Sänk Kostnaden</span></Link>
    <nav><Link href='/bredband/'>Bredband</Link><Link href='/elavtal/'>El</Link><Link href='/mobil/'>Mobil</Link><Link href='/forsakring/'>Försäkring</Link><Link href='/ekonomi/'>Ekonomi</Link></nav>
-   <a className='topbarCta' href='#v10-category-lane'>Jämför bredband →</a>
+   <Link className='topbarCta' href='/verktyg/forstaarskostnad-bredband/'>Räkna på mitt avtal →</Link>
   </header>
   <main className={premium.main}>
    <section className={`guideHero categoryHero guideHero-bredband ${premium.hero}`}>
@@ -43,12 +43,12 @@ export default function Bredband(){
      <div className='categoryHeroIcon'><Wifi size={25}/></div>
      <p className='kicker'>BREDBAND · ENKLARE VAL</p>
      <h1>Hitta bredband som passar ditt hem – inte bara ett lockpris.</h1>
-     <p className='lead'>Börja med att kontrollera vilka operatörer som finns på din adress. Välj sedan en lämplig hastighet och jämför hela kostnaden, även efter kampanjen.</p>
+     <p className='lead'>Har priset höjts eller rabatten löpt ut? Jämför din faktura med ett verkligt erbjudande över samma 12 månader. Kontrollera därefter utbudet på adressen.</p>
      <div className='categoryHeroActions'>
-      {addressComparison?<a className='primary' href={addressComparison.trackingUrl} data-partner={addressComparison.name} data-category='bredband' data-intent='compare' data-placement='broadband_hero_comparison' data-partner-position='1' onClick={()=>emitAnalyticsEvent('broadband_hub_path',{source:'broadband_hero',path:'address_compare'})} target='_blank' rel='sponsored nofollow noopener'>Kontrollera utbud på min adress <ArrowRight size={17}/></a>:<a className='primary' href='#v10-category-lane'>Se våra bredbandsalternativ <ArrowRight size={17}/></a>}
-
+      <Link className='primary' href='/verktyg/forstaarskostnad-bredband/'>Behålla, förhandla eller byta <ArrowRight size={17}/></Link>
+      {addressComparison&&<a href={addressComparison.trackingUrl} data-partner={addressComparison.name} data-category='bredband' data-intent='compare' data-placement='broadband_hero_comparison' data-partner-position='1' onClick={()=>emitAnalyticsEvent('broadband_hub_path',{source:'broadband_hero',path:'address_compare'})} target='_blank' rel='sponsored nofollow noopener'>Kontrollera utbud på min adress <ArrowRight size={17}/></a>}
      </div>
-     <p className='fine'><ShieldCheck size={13}/> {addressComparison?'Partnerlänk · kontroll och adressuppgifter hos Bredbandsval · vi får eventuell provision':'Gratis vägledning · adresser och priser kontrolleras hos operatören'}</p>
+     <p className='fine'><ShieldCheck size={13}/> {addressComparison?'Beslutsverktyget är gratis och sparar inga belopp; adressuppgifter hos Bredbandsval lämnas via en partnerlänk där vi kan få provision.':'Beslutsverktyget är gratis och sparar inga belopp.'}</p>
     </div>
    </section>
    <div id='v10-category-lane'><div id='category-partners' style={{scrollMarginTop:90}}><V10CategoryFastLane category='bredband'/></div></div>

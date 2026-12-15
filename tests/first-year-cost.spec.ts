@@ -299,3 +299,31 @@ for(const width of [360,390,430,1024,1440]){
   });
 }
 
+
+
+test('homepage makes the verified broadband decision tool the first product path', async ({ page }) => {
+  await page.goto('/?qa=1');
+  const decision = page.getByTestId('home-broadband-decision');
+  await expect(decision).toBeVisible();
+  await expect(decision).toHaveAttribute('href', '/verktyg/forstaarskostnad-bredband/');
+  await expect(decision).toContainText('Räkna på mitt bredband');
+  await expect(decision).not.toHaveAttribute('rel', /sponsored/);
+  expect(await page.evaluate(() => {
+    const decision = document.querySelector('[data-testid="home-broadband-decision"]');
+    const category = document.querySelector('[data-testid="v10-category-bredband"]');
+    return Boolean(decision && category && (decision.compareDocumentPosition(category) & Node.DOCUMENT_POSITION_FOLLOWING));
+  })).toBe(true);
+});
+
+test('broadband hub leads with the internal decision before the sponsored address check', async ({ page }) => {
+  await page.goto('/bredband/?qa=1');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sankkostnaden.se/bredband/');
+  const actions = page.locator('.categoryHeroActions a');
+  await expect(actions.first()).toHaveAttribute('href', '/verktyg/forstaarskostnad-bredband/');
+  await expect(actions.first()).toContainText('Behålla, förhandla eller byta');
+  await expect(actions.first()).not.toHaveAttribute('rel', /sponsored/);
+  const sponsored = page.locator('.categoryHeroActions a[rel~="sponsored"]');
+  if (await sponsored.count()) {
+    await expect(sponsored).toContainText('Kontrollera utbud på min adress');
+  }
+});
