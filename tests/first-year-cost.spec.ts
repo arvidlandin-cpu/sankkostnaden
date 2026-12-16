@@ -154,7 +154,7 @@ test('broadband negotiation ceiling never rounds above the comparable 12-month c
   await expect(page.getByTestId('switch-total')).toContainText('5 887');
   await expect(page.getByTestId('break-even')).toContainText('490');
   await expect(page.getByTestId('break-even')).not.toContainText('491');
-  await expect(page.getByText(/behöver mitt pris vara högst 490 kr per månad/)).toBeVisible();
+  await expect(page.getByText(/behöver mitt pris vara högst 490\s+kr per månad/)).toBeVisible();
 });
 
 test('broadband decision counts confirmed overlap once and reveals partners only after a complete result', async ({ page }) => {
