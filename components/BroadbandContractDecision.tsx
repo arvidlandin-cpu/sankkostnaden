@@ -107,7 +107,7 @@ export default function BroadbandContractDecision({ after }: { after?: React.Rea
     const overlapCost = form.overlap === 'confirmed' ? values.current * (values.overlapMonths ?? 0) : 0;
     const stayTotal = values.current * 12;
     const switchTotal = values.campaign * values.months + regularPrice * regularMonths + values.fees + overlapCost;
-    const breakEven = switchTotal / 12;
+    const breakEven = Math.floor(switchTotal / 12);
     const difference = Math.abs(stayTotal - switchTotal);
     const outcome = stayTotal < switchTotal ? 'stay' : stayTotal > switchTotal ? 'switch' : 'equal';
     return { stayTotal, switchTotal, breakEven, difference, overlapCost, regularMonths, outcome };
