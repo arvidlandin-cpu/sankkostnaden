@@ -141,6 +141,22 @@ test('a 12-month broadband campaign may produce a result while the later price i
 });
 
 
+test('broadband negotiation ceiling never rounds above the comparable 12-month cost', async ({ page }) => {
+  await page.goto(broadbandRoute + '?qa=1');
+  await page.getByLabel('Nuvarande månadspris').fill('549');
+  await page.getByLabel('Erbjudandepris per månad').fill('299');
+  await page.getByLabel('Antal månader med priset').fill('6');
+  await page.getByLabel('Ordinarie pris därefter').fill('599');
+  await page.getByLabel('Start-, frakt- och routeravgifter').fill('499');
+  await page.getByLabel('Jag har bekräftat att bytet kan ske').check();
+  await page.getByLabel('Nej, ingen dubbel kostnad').check();
+
+  await expect(page.getByTestId('switch-total')).toContainText('5 887');
+  await expect(page.getByTestId('break-even')).toContainText('490');
+  await expect(page.getByTestId('break-even')).not.toContainText('491');
+  await expect(page.getByText(/behöver mitt pris vara högst 490\s+kr per månad/)).toBeVisible();
+});
+
 test('broadband decision counts confirmed overlap once and reveals partners only after a complete result', async ({ page }) => {
   await page.goto(broadbandRoute + '?qa=1');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow,noarchive');
