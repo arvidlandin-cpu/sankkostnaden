@@ -308,7 +308,7 @@ for(const width of [360,390,430,1024,1440]){
     const decision=page.getByTestId('broadband-decision-result');
     await expect(decision).toBeVisible();
     expect(await decision.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(16, 37, 77)');
-    await expect(page.getByTestId('broadband-decision-partners')).toBeVisible();
+    await expect(page.getByTestId('broadband-decision-partners')).toHaveCount(0);
     overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     await page.screenshot({path:`test-results/screenshots/premium-first-year-${info.project.name}-${width}.png`,fullPage:true});
