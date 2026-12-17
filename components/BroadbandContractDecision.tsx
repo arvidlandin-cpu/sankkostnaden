@@ -53,7 +53,8 @@ function parseValue(value: string) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-function NumberField({ label, value, onChange, suffix = 'kr', hint, max }: {
+function NumberField({ id, label, value, onChange, suffix = 'kr', hint, max }: {
+  id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -65,7 +66,7 @@ function NumberField({ label, value, onChange, suffix = 'kr', hint, max }: {
     <span>{label}</span>
     {hint && <small>{hint}</small>}
     <div>
-      <input type='number' min='0' max={max} step='1' inputMode='decimal' value={value} onChange={event => onChange(event.target.value)} />
+      <input id={id} type='number' min='0' max={max} step='1' inputMode='decimal' value={value} onChange={event => onChange(event.target.value)} />
       <b>{suffix}</b>
     </div>
   </label>;
@@ -77,6 +78,10 @@ export default function BroadbandContractDecision({ after }: { after?: React.Rea
   const [copied, setCopied] = useState(false);
   const startTracked = useRef(false);
   const resultTracked = useRef(false);
+  const resultRef = useRef<HTMLElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [revealRequested, setRevealRequested] = useState(false);
 
   const values = useMemo(() => ({
     current: parseValue(form.currentMonthly),
@@ -88,15 +93,15 @@ export default function BroadbandContractDecision({ after }: { after?: React.Rea
   }), [form]);
 
   const missing = useMemo(() => {
-    const items: string[] = [];
-    if (values.current === null || values.current <= 0) items.push('nuvarande månadspris från fakturan');
-    if (values.campaign === null) items.push('det nya erbjudandets pris');
-    if (values.months === null || values.months < 1 || values.months > 12 || !Number.isInteger(values.months)) items.push('hur många månader erbjudandepriset gäller (1–12)');
-    if (values.months !== null && values.months < 12 && (values.regular === null || values.regular <= 0)) items.push('ordinarie pris efter kampanjen');
-    if (form.overlap === 'unanswered') items.push('om du får dubbel kostnad under bytet');
-    if (form.overlap === 'unknown') items.push('bekräftat slutdatum eller besked om dubbel kostnad');
-    if (form.overlap === 'confirmed' && (values.overlapMonths === null || values.overlapMonths < 1 || values.overlapMonths > 12 || !Number.isInteger(values.overlapMonths))) items.push('antal bekräftade överlappsmånader (1–12)');
-    if (form.switchDate === 'unanswered' || form.switchDate === 'unknown') items.push('bekräftelse på när nuvarande avtal kan avslutas');
+    const items: Array<{ label: string; target: string }> = [];
+    if (values.current === null || values.current <= 0) items.push({ label: 'nuvarande månadspris från fakturan', target: 'current-monthly' });
+    if (values.campaign === null) items.push({ label: 'det nya erbjudandets pris', target: 'campaign-price' });
+    if (values.months === null || values.months < 1 || values.months > 12 || !Number.isInteger(values.months)) items.push({ label: 'hur många månader erbjudandepriset gäller (1–12)', target: 'campaign-months' });
+    if (values.months !== null && values.months < 12 && (values.regular === null || values.regular <= 0)) items.push({ label: 'ordinarie pris efter kampanjen', target: 'regular-price' });
+    if (form.overlap === 'unanswered') items.push({ label: 'om du får dubbel kostnad under bytet', target: 'overlap-group' });
+    if (form.overlap === 'unknown') items.push({ label: 'bekräftat besked om eventuell dubbel kostnad', target: 'overlap-group' });
+    if (form.overlap === 'confirmed' && (values.overlapMonths === null || values.overlapMonths < 1 || values.overlapMonths > 12 || !Number.isInteger(values.overlapMonths))) items.push({ label: 'antal bekräftade överlappsmånader (1–12)', target: 'overlap-months' });
+    if (form.switchDate === 'unanswered' || form.switchDate === 'unknown') items.push({ label: 'bekräftelse på när nuvarande avtal kan avslutas', target: 'switch-date-group' });
     return items;
   }, [form.overlap, form.switchDate, values]);
 
@@ -138,10 +143,33 @@ export default function BroadbandContractDecision({ after }: { after?: React.Rea
     track('broadband_contract_result', { mode: 'real', result_state: 'valid' });
   }, [result, runKind]);
 
+  useEffect(() => {
+    if (!revealRequested) return;
+    const target = result ? resultRef.current : feedbackRef.current;
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    setRevealRequested(false);
+  }, [revealRequested, result]);
+
+  const focusMissing = (target: string) => {
+    document.getElementById(target)?.focus();
+  };
+
+  const showDecision = () => {
+    setSubmitAttempted(true);
+    setRevealRequested(true);
+  };
+
   const useExample = () => {
     setRunKind('example');
     setForm(exampleForm);
     setCopied(false);
+    setSubmitAttempted(true);
+    setRevealRequested(true);
     startTracked.current = false;
     resultTracked.current = false;
     track('broadband_contract_example', { mode: 'example' });
@@ -151,6 +179,8 @@ export default function BroadbandContractDecision({ after }: { after?: React.Rea
     setRunKind('idle');
     setForm(emptyForm);
     setCopied(false);
+    setSubmitAttempted(false);
+    setRevealRequested(false);
     startTracked.current = false;
     resultTracked.current = false;
   };
@@ -186,41 +216,50 @@ export default function BroadbandContractDecision({ after }: { after?: React.Rea
         <div className={styles.sectionHeading}>
           <span>1</span><div><h2>Din faktura</h2><p>Ange vad bredbandet faktiskt kostar nu, inte ett gammalt kampanjpris.</p></div>
         </div>
-        <NumberField label='Nuvarande månadspris' value={form.currentMonthly} onChange={value => update('currentMonthly', value)} suffix='kr/mån' />
+        <NumberField id='current-monthly' label='Nuvarande månadspris' value={form.currentMonthly} onChange={value => update('currentMonthly', value)} suffix='kr/mån' />
 
         <div className={styles.sectionHeading}>
           <span>2</span><div><h2>Erbjudandet du jämför med</h2><p>Fyll i ett verkligt erbjudande för samma hastighet och utrustning.</p></div>
         </div>
         <div className={styles.grid}>
-          <NumberField label='Erbjudandepris per månad' value={form.campaignPrice} onChange={value => update('campaignPrice', value)} suffix='kr/mån' />
-          <NumberField label='Antal månader med priset' value={form.campaignMonths} onChange={value => update('campaignMonths', value)} suffix='mån' max={12} />
-          <NumberField label='Ordinarie pris därefter' value={form.regularPrice} onChange={value => update('regularPrice', value)} suffix='kr/mån' hint='Kan lämnas tomt om erbjudandepriset gäller alla 12 månader.' />
-          <NumberField label='Start-, frakt- och routeravgifter' value={form.oneTimeFees} onChange={value => update('oneTimeFees', value)} suffix='kr' hint='Lämna tomt om inga sådana avgifter finns.' />
+          <NumberField id='campaign-price' label='Erbjudandepris per månad' value={form.campaignPrice} onChange={value => update('campaignPrice', value)} suffix='kr/mån' />
+          <NumberField id='campaign-months' label='Antal månader med priset' value={form.campaignMonths} onChange={value => update('campaignMonths', value)} suffix='mån' max={12} />
+          <NumberField id='regular-price' label='Ordinarie pris därefter' value={form.regularPrice} onChange={value => update('regularPrice', value)} suffix='kr/mån' hint='Kan lämnas tomt om erbjudandepriset gäller alla 12 månader.' />
+          <NumberField id='one-time-fees' label='Start-, frakt- och routeravgifter' value={form.oneTimeFees} onChange={value => update('oneTimeFees', value)} suffix='kr' hint='Lämna tomt om inga sådana avgifter finns.' />
         </div>
 
         <div className={styles.sectionHeading}>
           <span>3</span><div><h2>Kan du faktiskt byta?</h2><p>Okända datum ger en checklista, inte ett råd.</p></div>
         </div>
-        <fieldset className={styles.choiceGroup}>
+        <fieldset id='switch-date-group' tabIndex={-1} className={styles.choiceGroup}>
           <legend>När kan nuvarande avtal avslutas?</legend>
           <label><input type='radio' name='switch-date' checked={form.switchDate === 'confirmed'} onChange={() => update('switchDate', 'confirmed')} /> Jag har bekräftat att bytet kan ske</label>
           <label><input type='radio' name='switch-date' checked={form.switchDate === 'unknown'} onChange={() => update('switchDate', 'unknown')} /> Datumet är inte bekräftat</label>
         </fieldset>
-        <fieldset className={styles.choiceGroup}>
+        <fieldset id='overlap-group' tabIndex={-1} className={styles.choiceGroup}>
           <legend>Betalar du båda avtalen samtidigt under bytet?</legend>
           <label><input type='radio' name='overlap' checked={form.overlap === 'none'} onChange={() => update('overlap', 'none')} /> Nej, ingen dubbel kostnad</label>
           <label><input type='radio' name='overlap' checked={form.overlap === 'confirmed'} onChange={() => update('overlap', 'confirmed')} /> Ja, antal månader är bekräftat</label>
           <label><input type='radio' name='overlap' checked={form.overlap === 'unknown'} onChange={() => update('overlap', 'unknown')} /> Jag vet inte ännu</label>
         </fieldset>
-        {form.overlap === 'confirmed' && <NumberField label='Bekräftade månader med dubbel kostnad' value={form.overlapMonths} onChange={value => update('overlapMonths', value)} suffix='mån' max={12} />}
+        {form.overlap === 'confirmed' && <NumberField id='overlap-months' label='Bekräftade månader med dubbel kostnad' value={form.overlapMonths} onChange={value => update('overlapMonths', value)} suffix='mån' max={12} />}
+        <div className={styles.submitArea}>
+          <button type='button' className={styles.submitButton} onClick={showDecision} data-testid='broadband-show-decision'>
+            Visa mitt besked <ArrowRight size={18} />
+          </button>
+          {submitAttempted && !result && <div ref={feedbackRef} className={styles.formFeedback} role='alert' tabIndex={-1} data-testid='broadband-form-feedback'>
+            <strong>För att visa ett säkert besked behöver du komplettera:</strong>
+            <ul>{missing.map(item => <li key={item.label}><button type='button' onClick={() => focusMissing(item.target)}>{item.label}</button></li>)}</ul>
+          </div>}
+        </div>
       </section>
 
-      <section className={styles.result} aria-live='polite' data-testid='broadband-decision-result'>
+      <section ref={resultRef} tabIndex={-1} className={styles.result} aria-live='polite' data-testid='broadband-decision-result'>
         {!result ? <>
           <span>UNDERLAGET ÄR INTE KLART</span>
           <h2>Vi ger inget råd förrän kostnader och bytesdatum går att jämföra.</h2>
           <p>Komplettera:</p>
-          <ul>{missing.map(item => <li key={item}><Check size={17} /> {item}</li>)}</ul>
+          <ul>{missing.map(item => <li key={item.label}><Check size={17} /> {item.label}</li>)}</ul>
         </> : <>
           <span>{runKind === 'example' ? 'EXEMPEL · INTE DINA UPPGIFTER' : 'DITT 12-MÅNADERSBESLUT'}</span>
           <h2>{result.outcome === 'stay'
@@ -252,7 +291,7 @@ export default function BroadbandContractDecision({ after }: { after?: React.Rea
         </>}
       </section>
 
-      {result && after && <section className={styles.partners} data-testid='broadband-decision-partners'>
+      {result && runKind === 'real' && after && <section className={styles.partners} data-testid='broadband-decision-partners'>
         <div className={styles.partnerIntro}><span>ANNONSLÄNKAR · EFTER DITT RESULTAT</span><h2>Kontrollera ett verkligt alternativ på din adress</h2><p>Resultatet ovan är din egen beräkning. Ett listat partneralternativ är inte automatiskt billigast.</p></div>
         {after}
       </section>}
