@@ -1195,11 +1195,11 @@
     {
       "path": "/bredband/mobilt-bredband/",
       "canonical": "https://sankkostnaden.se/bredband/mobilt-bredband/",
-      "title": "Mobilt bredband 2026 – så jämför du pris, 5G och surf | Sänk Kostnaden",
+      "title": "Mobilt bredband med egen router – jämför utan bindningstid | Sänk Kostnaden",
       "restoresEmptyBaselineTitle": true,
-      "description": "Jämför mobilt bredband efter täckning, 4G/5G, datamängd, router, bindningstid och verklig månadskostnad.",
+      "description": "Se om din router kan användas med ett nytt SIM och vilka kostnader som kan fortsätta efter att du sagt upp abonnemanget.",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
-      "h1": "Mobilt bredband 2026 – så jämför du pris, 5G och surf",
+      "h1": "Mobilt bredband med egen router – jämför utan bindningstid",
       "structuredData": [
         {
           "@context": "https://schema.org",
@@ -1207,8 +1207,8 @@
             {
               "@type": "Article",
               "url": "https://sankkostnaden.se/bredband/mobilt-bredband/",
-              "headline": "Mobilt bredband 2026 – så jämför du pris, 5G och surf",
-              "description": "Jämför mobilt bredband efter täckning, 4G/5G, datamängd, router, bindningstid och verklig månadskostnad.",
+              "headline": "Mobilt bredband med egen router – jämför utan bindningstid",
+              "description": "Se om din router kan användas med ett nytt SIM och vilka kostnader som kan fortsätta efter att du sagt upp abonnemanget.",
               "author": {
                 "@type": "Organization",
                 "name": "Sänk Kostnaden",
@@ -1245,7 +1245,7 @@
                 {
                   "@type": "ListItem",
                   "position": 3,
-                  "name": "Mobilt bredband 2026 – så jämför du pris, 5G och surf",
+                  "name": "Mobilt bredband med egen router – jämför utan bindningstid",
                   "item": "https://sankkostnaden.se/bredband/mobilt-bredband/"
                 }
               ]
