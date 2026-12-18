@@ -6,6 +6,24 @@
   ],
   "changes": [
     {
+      "url": "https://sankkostnaden.se/bredband/mobilt-bredband/",
+      "lastmod": "2026-12-18",
+      "reason": "The existing mobile-broadband guide now directly answers whether an unlocked compatible router can be reused, separates subscription cancellation from equipment costs and provides three no-form decision paths before the clearly disclosed existing partner comparison.",
+      "sourcePaths": [
+        "pages/bredband/mobilt-bredband.tsx"
+      ],
+      "evidence": "current-reviewed-content"
+    },
+    {
+      "url": "https://sankkostnaden.se/bredband/utan-bindningstid/",
+      "lastmod": "2026-12-18",
+      "reason": "The broader fixed/mobile no-binding guide now links to the existing specific mobile-broadband path for visitors who already have a router, without changing its canonical or commercial intent.",
+      "sourcePaths": [
+        "pages/bredband/utan-bindningstid.tsx"
+      ],
+      "evidence": "current-reviewed-content"
+    },
+    {
       "url": "https://sankkostnaden.se/elavtal/hur-mycket-el-drar-mitt-hus/",
       "lastmod": "2026-12-03",
       "reason": "The existing house-electricity guide gained a dated Energimyndigheten household-electricity benchmark that is explicitly separated from total electricity use and current normal values; calculator math and commercial routing are unchanged.",
