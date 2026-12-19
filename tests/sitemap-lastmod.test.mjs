@@ -73,7 +73,7 @@ test('requires the reviewed date to match XML and carry evidence and source path
   const changedDate = manifest.changes[0].lastmod === '2026-09-01' ? '2026-09-02' : '2026-09-01';
   const mismatched = sitemap.replace(`<loc>${manifest.changes[0].url}</loc><lastmod>${manifest.changes[0].lastmod}</lastmod>`, `<loc>${manifest.changes[0].url}</loc><lastmod>${changedDate}</lastmod>`);
   assert.ok(check({ sitemap: mismatched }).some(error => error.includes('lastmod mismatch')));
-  for (const change of [{ evidenceCommit: '' }, { sourcePaths: ['styles/global.css'] }, { reason: '' }]) {
+  for (const change of [{ evidence: '', evidenceCommit: '' }, { sourcePaths: ['styles/global.css'] }, { reason: '' }]) {
     const modified = clone(manifest); Object.assign(modified.changes[0], change);
     assert.ok(check({ manifest: modified }).length > 0);
   }
