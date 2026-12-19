@@ -6,6 +6,7 @@ on:
     paths:
       - 'tests/fixtures/seo-continuity-baseline.json'
       - 'tests/test_verify_production_release.py'
+      - 'tests/sitemap-lastmod.test.mjs'
       - 'scripts/check-export.mjs'
       - 'scripts/verify-production-release.py'
       - 'pages/**'
