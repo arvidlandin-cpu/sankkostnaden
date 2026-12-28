@@ -692,11 +692,11 @@
     {
       "path": "/bredband/fiber/",
       "canonical": "https://sankkostnaden.se/bredband/fiber/",
-      "title": "Fiberbredband 2026 – jämför hastighet och pris | Sänk Kostnaden",
+      "title": "Fiberbredband – jämför hastighet och pris | Sänk Kostnaden",
       "restoresEmptyBaselineTitle": true,
       "description": "Så jämför du fiberbredband efter tillgängliga operatörer, hastighet, kampanjpris, ordinarie pris, router och bindningstid.",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
-      "h1": "Fiberbredband 2026 – jämför hastighet och pris",
+      "h1": "Fiberbredband – jämför hastighet och pris",
       "structuredData": [
         {
           "@context": "https://schema.org",
@@ -704,7 +704,7 @@
             {
               "@type": "Article",
               "url": "https://sankkostnaden.se/bredband/fiber/",
-              "headline": "Fiberbredband 2026 – jämför hastighet och pris",
+              "headline": "Fiberbredband – jämför hastighet och pris",
               "description": "Så jämför du fiberbredband efter tillgängliga operatörer, hastighet, kampanjpris, ordinarie pris, router och bindningstid.",
               "author": {
                 "@type": "Organization",
@@ -742,7 +742,7 @@
                 {
                   "@type": "ListItem",
                   "position": 3,
-                  "name": "Fiberbredband 2026 – jämför hastighet och pris",
+                  "name": "Fiberbredband – jämför hastighet och pris",
                   "item": "https://sankkostnaden.se/bredband/fiber/"
                 }
               ]
@@ -1009,11 +1009,11 @@
     {
       "path": "/bredband/250-250/",
       "canonical": "https://sankkostnaden.se/bredband/250-250/",
-      "title": "Bredband 250/250 2026 – när är 250 Mbit/s värt priset? | Sänk Kostnaden",
+      "title": "Bredband 250/250 – när är 250 Mbit/s värt priset? | Sänk Kostnaden",
       "restoresEmptyBaselineTitle": true,
       "description": "Guide till bredband 250/250 Mbit/s: vilka hushåll som har nytta av hastigheten och hur du jämför pris, wifi och årskostnad.",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
-      "h1": "Bredband 250/250 2026 – när är 250 Mbit/s värt priset?",
+      "h1": "Bredband 250/250 – när är 250 Mbit/s värt priset?",
       "structuredData": [
         {
           "@context": "https://schema.org",
@@ -1021,7 +1021,7 @@
             {
               "@type": "Article",
               "url": "https://sankkostnaden.se/bredband/250-250/",
-              "headline": "Bredband 250/250 2026 – när är 250 Mbit/s värt priset?",
+              "headline": "Bredband 250/250 – när är 250 Mbit/s värt priset?",
               "description": "Guide till bredband 250/250 Mbit/s: vilka hushåll som har nytta av hastigheten och hur du jämför pris, wifi och årskostnad.",
               "author": {
                 "@type": "Organization",
@@ -1059,7 +1059,7 @@
                 {
                   "@type": "ListItem",
                   "position": 3,
-                  "name": "Bredband 250/250 2026 – när är 250 Mbit/s värt priset?",
+                  "name": "Bredband 250/250 – när är 250 Mbit/s värt priset?",
                   "item": "https://sankkostnaden.se/bredband/250-250/"
                 }
               ]
@@ -1386,11 +1386,11 @@
     {
       "path": "/mobil/mobilabonnemang-55-plus/",
       "canonical": "https://sankkostnaden.se/mobil/mobilabonnemang-55-plus/",
-      "title": "Mobilabonnemang 55+ 2026 – jämför pris och seniorrabatt | Sänk Kostnaden",
+      "title": "Mobilabonnemang 55+ – jämför pris och seniorrabatt | Sänk Kostnaden",
       "restoresEmptyBaselineTitle": true,
       "description": "Mobilabonnemang 55+: jämför seniorrabatt med vanliga abonnemang utifrån pris, surf, nät, bindningstid och verklig årskostnad.",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
-      "h1": "Mobilabonnemang 55+ 2026 – jämför pris och seniorrabatt",
+      "h1": "Mobilabonnemang 55+ – jämför pris och seniorrabatt",
       "structuredData": [
         {
           "@context": "https://schema.org",
@@ -1398,7 +1398,7 @@
             {
               "@type": "Article",
               "url": "https://sankkostnaden.se/mobil/mobilabonnemang-55-plus/",
-              "headline": "Mobilabonnemang 55+ 2026 – jämför pris och seniorrabatt",
+              "headline": "Mobilabonnemang 55+ – jämför pris och seniorrabatt",
               "description": "Mobilabonnemang 55+: jämför seniorrabatt med vanliga abonnemang utifrån pris, surf, nät, bindningstid och verklig årskostnad.",
               "author": {
                 "@type": "Organization",
@@ -1436,7 +1436,7 @@
                 {
                   "@type": "ListItem",
                   "position": 3,
-                  "name": "Mobilabonnemang 55+ 2026 – jämför pris och seniorrabatt",
+                  "name": "Mobilabonnemang 55+ – jämför pris och seniorrabatt",
                   "item": "https://sankkostnaden.se/mobil/mobilabonnemang-55-plus/"
                 }
               ]

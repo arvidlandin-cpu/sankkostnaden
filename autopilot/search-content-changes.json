@@ -167,6 +167,33 @@
         "pages/forsakring/trygghetsforsakring.tsx"
       ],
       "evidence": "current-reviewed-content"
+    },
+    {
+      "url": "https://sankkostnaden.se/bredband/250-250/",
+      "lastmod": "2026-12-28",
+      "reason": "Adds a theoretical, explicitly qualified 10 GB transfer-time comparison at 100 versus 250 Mbit/s to inform whether the upgrade is worthwhile.",
+      "sourcePaths": [
+        "pages/bredband/250-250.tsx"
+      ],
+      "evidence": "current-reviewed-content"
+    },
+    {
+      "url": "https://sankkostnaden.se/bredband/fiber/",
+      "lastmod": "2026-12-28",
+      "reason": "Explains how to check included group broadband and compare upgrade costs without paying twice.",
+      "sourcePaths": [
+        "pages/bredband/fiber.tsx"
+      ],
+      "evidence": "current-reviewed-content"
+    },
+    {
+      "url": "https://sankkostnaden.se/mobil/mobilabonnemang-55-plus/",
+      "lastmod": "2026-12-28",
+      "reason": "Clarifies provider-specific age eligibility from Hallon and Fello sources, with a like-for-like annual-cost decision and no price promise.",
+      "sourcePaths": [
+        "pages/mobil/mobilabonnemang-55-plus.tsx"
+      ],
+      "evidence": "current-reviewed-content"
     }
   ],
   "indexNowBootstrapBaseCommit": "676034d193768696b50af071097c41fa9d77d60b"
