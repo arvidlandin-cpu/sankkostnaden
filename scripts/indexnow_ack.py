@@ -12,7 +12,7 @@ def apply_receipt(pending, receipt, date_for):
         return
     commit = receipt.get('sourceCommit', '')
     urls = receipt.get('urls')
-    if expected is None and (not urls or (not receipt.get('postAttempted') and receipt.get('error') in PRE_POST)):
+    if expected is None and (not urls or receipt.get('postAttempted') is False or (not receipt.get('postAttempted') and receipt.get('error') in PRE_POST)):
         return
     if (not re.fullmatch(r'[a-f0-9]{40}', commit) or not isinstance(urls, list)
             or not 1 <= len(urls) <= 20 or not all(isinstance(url, str) for url in urls)

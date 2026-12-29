@@ -13,6 +13,9 @@ class ReceiptTest(unittest.TestCase):
                    'sourceCommit': 'a' * 40, 'urls': [target], 'urlLastmods': {target: day}}
         apply_receipt(pending, receipt, dates)
         self.assertEqual(pending, {})
+        preflight = {target: day}
+        apply_receipt(preflight, {**receipt, 'status': 'failed', 'postAttempted': False}, dates)
+        self.assertEqual(preflight, {target: day})
         repeat = {target: day}
         apply_receipt(repeat, receipt, dates)
         self.assertEqual(repeat, {})

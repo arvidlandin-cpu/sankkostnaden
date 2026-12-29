@@ -115,6 +115,7 @@ try{
   if(process.argv.includes('--submit')&&urls.length){
     const key=(await read('public/'+files[0])).trim();
     if(files[0]!==key+'.txt')throw new Error('Key file/content mismatch');
+    receipt.postAttempted=false;
     receipt={...receipt,...await notify({key,urls,onPost:()=>{receipt.postAttempted=true;}}),postAttempted:true};
   }
 }catch(error){receipt={...receipt,status:'failed',error:error.message};process.exitCode=1;}
