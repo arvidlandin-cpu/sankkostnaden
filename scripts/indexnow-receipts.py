@@ -44,68 +44,50 @@ def date_for(commit, url):
 
 # Receipts and eligible URL versions both have a 30-day window.
 cutoff = datetime.now(timezone.utc) - timedelta(days=30)
-artifacts, previous = [], None
-for number in range(1, 21):
-    listing = get_json('/actions/artifacts?per_page=100&page=' + str(number))
-    page = listing.get('artifacts')
-    if not isinstance(page, list) or len(page) > 100:
-        stop('Invalid artifact listing; no submission allowed.')
-    for artifact in page:
-        created = datetime.fromisoformat(artifact['created_at'].replace('Z', '+00:00'))
-        if previous is not None and created > previous:
-            stop('Artifact API did not return newest first; no submission allowed.')
-        previous = created
-        if created >= cutoff and re.fullmatch(r'indexnow-discovery-receipt-[a-f0-9]{40}', artifact.get('name', '')):
-            artifacts.append(artifact)
-    if len(page) < 100 or (previous is not None and previous < cutoff):
-        break
-else:
-    stop('Prior-receipt scan is incomplete; no submission allowed.')
+def listing(path, key):
+    for number in range(1, 21):
+        data = get_json(path + ('&' if '?' in path else '?') + 'per_page=100&page=' + str(number))
+        page = data.get(key)
+        if not isinstance(page, list) or len(page) > 100:
+            stop('Invalid prior listing; no submission allowed.')
+        yield from page
+        if len(page) < 100:
+            return
+    stop('Prior receipt history is incomplete; no submission allowed.')
 
 def may_have_posted(run_id):
-    jobs = get_json('/actions/runs/' + str(run_id) + '/jobs?filter=all&per_page=100')
-    if not isinstance(jobs.get('jobs'), list) or jobs.get('total_count') != len(jobs['jobs']):
-        stop('Incomplete prior job history; no submission allowed.')
     return any(step.get('name') == 'Notify only recently and substantively changed canonical URLs'
                and step.get('conclusion') != 'skipped' and step.get('started_at')
-               for job in jobs['jobs'] for step in (job.get('steps') or []))
+               for job in listing('/actions/runs/' + str(run_id) + '/jobs?filter=all', 'jobs')
+               for step in (job.get('steps') or []))
 
-# A POST with a lost artifact cannot be safely reissued automatically.
-artifact_run_ids = {a.get('workflow_run', {}).get('id') for a in artifacts}
-for number in range(1, 21):
-    prior = get_json('/actions/workflows/indexnow-discovery.yml/runs?status=completed&per_page=100&page=' + str(number))
-    runs = prior.get('workflow_runs')
-    if not isinstance(runs, list) or len(runs) > 100:
-        stop('Invalid prior runs listing; no submission allowed.')
-    older = True
-    for run in runs:
-        when = datetime.fromisoformat(run['created_at'].replace('Z', '+00:00'))
-        if when >= cutoff:
-            older = False
-            if run['id'] not in artifact_run_ids and may_have_posted(run['id']):
-                stop('A prior attempt may have posted but has no receipt; reconcile before retrying.')
-    if len(runs) < 100 or older:
-        break
-else:
-    stop('Prior runs scan is incomplete; no submission allowed.')
+# The repository-wide artifact list is not reliably chronological. Scope the
+# bounded scan to this workflow and date range, then list each run's artifacts.
+runs_path = ('/actions/workflows/indexnow-discovery.yml/runs?status=completed'
+             '&created=%3E%3D' + cutoff.date().isoformat())
+artifacts = []
+for run in listing(runs_path, 'workflow_runs'):
+    created = datetime.fromisoformat(run['created_at'].replace('Z', '+00:00'))
+    if created < cutoff:
+        continue
+    if (run.get('path') != '.github/workflows/indexnow-discovery.yml'
+            or run.get('head_branch') != 'main'
+            or run.get('head_repository', {}).get('full_name') != repository
+            or run.get('event') not in ('workflow_run', 'workflow_dispatch')):
+        continue
+    run_id = run['id']
+    receipts = [artifact for artifact in listing('/actions/runs/' + str(run_id) + '/artifacts', 'artifacts')
+                if re.fullmatch(r'indexnow-discovery-receipt-[a-f0-9]{40}', artifact.get('name', ''))]
+    if not receipts and may_have_posted(run_id):
+        stop('A prior attempt may have posted but has no receipt; reconcile before retrying.')
+    artifacts.extend((run_id, artifact) for artifact in receipts)
 
-checked_runs = {}
-for artifact in artifacts:
+for run_id, artifact in artifacts:
     if artifact.get('expired'):
         stop('A recent receipt expired before its state could be verified; no submission allowed.')
-    run_id = artifact.get('workflow_run', {}).get('id')
     artifact_id = artifact.get('id')
     if not isinstance(run_id, int) or not isinstance(artifact_id, int):
         stop('Invalid prior artifact metadata; no submission allowed.')
-    if run_id not in checked_runs:
-        run = get_json('/actions/runs/' + str(run_id))
-        checked_runs[run_id] = (
-            run.get('path') == '.github/workflows/indexnow-discovery.yml'
-            and run.get('head_branch') == 'main'
-            and run.get('head_repository', {}).get('full_name') == repository
-            and run.get('event') in ('workflow_run', 'workflow_dispatch'))
-    if not checked_runs[run_id]:
-        continue
     # workflow_run metadata can describe the default-branch revision,
     # rather than our explicit checkout. The receipt's sourceCommit wins.
     try:
