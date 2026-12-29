@@ -136,5 +136,5 @@ for run_id, artifact in artifacts:
 
 Path(os.environ['INDEXNOW_PENDING_FILE']).write_text(json.dumps({
     'sourceCommit': head, 'reviewedCommit': plan['reviewedCommit'], 'urls': sorted(pending)
-}) + '\\n')
+}) + '\n')
 print(f'{len(pending)} reviewed URL versions without a verified acknowledgement.')
