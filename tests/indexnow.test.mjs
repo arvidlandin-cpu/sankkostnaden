@@ -53,9 +53,9 @@ async function fixture(t,{existingKey=false}={}){
  await write('autopilot/search-content-changes.json',manifest);
  gitIn(root,'add','.');gitIn(root,'commit','--quiet','-m','reviewed content and public key');
  await write('network-tripwire.mjs',"globalThis.fetch=async()=>{process.stderr.write('UNEXPECTED_NETWORK');throw new Error('No network permitted in offline CLI tests');};\n");
- const run=(override)=>{
+ const run=(override,recovery)=>{
   const out=path.join(root,'receipt');
-  const env={...process.env,INDEXNOW_OUT_DIR:out};delete env.INDEXNOW_BASE_SHA;if(override!==undefined)env.INDEXNOW_BASE_SHA=override;
+  const env={...process.env,INDEXNOW_OUT_DIR:out};delete env.INDEXNOW_BASE_SHA;delete env.INDEXNOW_RECOVERY_SHA;if(override!==undefined)env.INDEXNOW_BASE_SHA=override;if(recovery!==undefined)env.INDEXNOW_RECOVERY_SHA=recovery;
   const result=spawnSync(process.execPath,['--import',path.join(root,'network-tripwire.mjs'),path.join(root,'scripts/indexnow-submit.mjs')],{cwd:root,env,encoding:'utf8',timeout:15000});
   assert.ifError(result.error);assert.doesNotMatch(result.stderr,/UNEXPECTED_NETWORK/);
   return {...result,receipt:JSON.parse(result.stdout)};
@@ -103,4 +103,17 @@ test('importing the module performs no Git work, network request or receipt writ
  const result=spawnSync(process.execPath,['--input-type=module','-e',code],{cwd:root,env:{...process.env,INDEXNOW_OUT_DIR:receipt},encoding:'utf8',timeout:15000});
  assert.ifError(result.error);assert.equal(result.status,0);assert.equal(result.stdout.trim(),'IMPORT_ONLY_OK');assert.equal(result.stderr,'');
  await assert.rejects(fs.access(receipt));
+});
+
+test('explicit reviewed source recovers after a later unchanged sitemap without including new commits',async t=>{
+ const f=await fixture(t,{existingKey:true});
+ const source=gitIn(f.root,'rev-parse','HEAD');
+ await f.write('marker.txt','later unrelated change');
+ gitIn(f.root,'add','marker.txt');gitIn(f.root,'commit','--quiet','-m','later unchanged sitemap');
+ assert.equal(f.run().receipt.status,'no_changes');
+ const recovered=f.run(f.parent,source).receipt;
+ assert.equal(recovered.reviewedCommit,source);
+ assert.deepEqual(recovered.urls,[a,b].sort());
+ assert.equal(recovered.urlLastmods[a],new Date().toISOString().slice(0,10));
+ assert.equal(f.run(f.ancestor,source).status,1);
 });

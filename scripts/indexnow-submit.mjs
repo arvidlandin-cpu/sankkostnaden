@@ -54,13 +54,14 @@ export async function verifyPage(url,fetcher=fetch){
   const robots=[...body.matchAll(/<meta\b[^>]*>/gi)].map(m=>attributes(m[0])).filter(a=>/^(robots|bingbot|googlebot)$/i.test(a.name||''));
   if(canonicals.length!==1||canonicals[0].href!==url||robots.some(a=>blocks(a.content)))throw new Error('Canonical or robots verification failed');
 }
-export async function notify({key,urls,fetcher=fetch}){
+export async function notify({key,urls,fetcher=fetch,onPost=()=>{}}){
   if(!/^[a-f0-9]{32}$/.test(key)||!Array.isArray(urls)||urls.length>20||new Set(urls).size!==urls.length||urls.some(u=>!canonical(u)||new URL(u).pathname===protectedPath))throw new Error('Invalid notification');
   if(!urls.length)return {status:'no_changes',httpStatus:null,urls:[],indexingStatus:'UNKNOWN'};
   const keyLocation=ORIGIN+'/'+key+'.txt';
   const proof=await fetcher(keyLocation,{redirect:'manual',signal:AbortSignal.timeout(20000)});
   if(proof.status!==200||proof.redirected||(await proof.text()).trim()!==key)throw new Error('Live ownership key not verified');
   for(const url of urls)await verifyPage(url,fetcher);
+  onPost();
   const response=await fetcher(ENDPOINT,{method:'POST',redirect:'error',headers:{'content-type':'application/json; charset=utf-8'},body:JSON.stringify({host:new URL(ORIGIN).hostname,key,keyLocation,urlList:urls}),signal:AbortSignal.timeout(20000)});
   if(response.status!==200&&response.status!==202)throw new Error('IndexNow HTTP '+response.status+'; not retried automatically'+(/^\d{1,7}$/.test(response.headers.get('retry-after')||'')?'; Retry-After seconds: '+response.headers.get('retry-after'):''));
   return {status:response.status===200?'submitted':'received_key_validation_pending',httpStatus:response.status,urls,liveKeyFileVerified:true,engineKeyValidation:response.status===202?'pending':'not_reported',indexingStatus:'UNKNOWN'};
@@ -86,14 +87,35 @@ try{
   if(!/^[a-f0-9]{40}$/.test(base))throw new Error('Invalid base commit');
   git('merge-base','--is-ancestor',base,head);
   const beforeXml=git('show',base+':public/sitemap.xml'),afterXml=await read('public/sitemap.xml');
+  const currentDates=sitemapDates(afterXml);
+  const recovery=process.env.INDEXNOW_RECOVERY_SHA;
+  if(recovery){
+    if(!/^[a-f0-9]{40}$/.test(recovery)||!process.env.INDEXNOW_BASE_SHA)throw new Error('Recovery requires exact source and base commit SHAs');
+    git('merge-base','--is-ancestor',recovery,head);
+    if(git('rev-parse',recovery+'^1')!==base)throw new Error('Recovery base must be the reviewed commit first parent');
+  }
   const evidenceErrors=validateSitemapLastmod({sitemap:afterXml,manifest,baseline});
   if(evidenceErrors.length)throw new Error('Sitemap evidence verification failed: '+evidenceErrors.join('; '));
-  const urls=planNotification({beforeXml,afterXml,allowedUrls:baseline.pages.map(p=>p.canonical),changes:manifest.changes});
-  receipt={...receipt,sourceCommit:head,baseCommit:base,urls,status:urls.length?'prepared_not_submitted':'no_changes'};
+  const reviewedXml=recovery?git('show',recovery+':public/sitemap.xml'):afterXml;
+  const reviewedManifest=recovery?JSON.parse(git('show',recovery+':autopilot/search-content-changes.json')):manifest;
+  const reviewedDates=sitemapDates(reviewedXml);
+  const reviewedUrls=planNotification({beforeXml,afterXml:reviewedXml,allowedUrls:baseline.pages.map(p=>p.canonical),changes:reviewedManifest.changes});
+  if(recovery&&reviewedUrls.some(url=>currentDates.get(url)!==reviewedDates.get(url)))throw new Error('Recovery batch has been superseded; no notification');
+  let urls=reviewedUrls;
+  if(process.argv.includes('--submit')){
+    if(!process.env.INDEXNOW_PENDING_FILE)throw new Error('Verified receipt filter is required before submission');
+    const pending=JSON.parse(await fs.readFile(process.env.INDEXNOW_PENDING_FILE,'utf8'));
+    if(pending.sourceCommit!==head||pending.reviewedCommit!==(recovery||head)||!Array.isArray(pending.urls)
+      ||new Set(pending.urls).size!==pending.urls.length||pending.urls.some(url=>!reviewedUrls.includes(url)))throw new Error('Invalid verified pending batch');
+    urls=pending.urls;
+  }
+  receipt={...receipt,sourceCommit:head,reviewedCommit:recovery||head,baseCommit:base,urls,
+    urlLastmods:Object.fromEntries(urls.map(url=>[url,currentDates.get(url)])),
+    status:urls.length?'prepared_not_submitted':reviewedUrls.length?'skipped_already_acknowledged':'no_changes'};
   if(process.argv.includes('--submit')&&urls.length){
     const key=(await read('public/'+files[0])).trim();
     if(files[0]!==key+'.txt')throw new Error('Key file/content mismatch');
-    receipt={...receipt,...await notify({key,urls})};
+    receipt={...receipt,...await notify({key,urls,onPost:()=>{receipt.postAttempted=true;}}),postAttempted:true};
   }
 }catch(error){receipt={...receipt,status:'failed',error:error.message};process.exitCode=1;}
 await fs.mkdir(out,{recursive:true});await fs.writeFile(path.join(out,'indexnow-receipt.json'),JSON.stringify(receipt,null,2)+'\n');
