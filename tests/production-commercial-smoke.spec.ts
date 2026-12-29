@@ -81,3 +81,22 @@ test('live production smoke never creates an analytics dataLayer on qa=1',async(
   const disabled=await page.evaluate(()=>Boolean((window as any)['ga-disable-G-E2XTJVY5EX']));
   expect(disabled).toBe(true);
 });
+
+
+test('household 2027 references and contract steps are available without inputs on mobile', async ({page}) => {
+  await page.setViewportSize({width:360,height:800});
+  await page.goto(q('/guide/hushallets-fasta-kostnader-2026/'));
+  const handoff = page.getByRole('link',{name:/Se riktvärden för ditt hushåll/});
+  await expect(handoff).toBeVisible();
+  await expect(handoff).toHaveAttribute('href','/verktyg/hushallskostnadskollen/#riktvarden');
+  await page.goto(q('/verktyg/hushallskostnadskollen/')+'#riktvarden');
+  const reference = page.locator('#riktvarden');
+  const table = reference.getByRole('table');
+  await expect(table.getByRole('row')).toHaveCount(8);
+  const values = (await table.getByRole('row').nth(2).getByRole('cell').allTextContents()).map(value => value.replace(/\s/g,''));
+  expect(values).toEqual(['1240','660','170']);
+  await expect(reference.getByRole('link',{name:'jämför bredband på din adress'})).toHaveAttribute('href','/bredband/bredband-pa-min-adress/');
+  await expect(reference.getByRole('link',{name:'jämför elhandelsavtal'})).toHaveAttribute('href','/elavtal/jamfor-elavtal/');
+  await expect(page.getByTestId('household-selected-costs')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

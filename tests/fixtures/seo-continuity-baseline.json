@@ -2241,19 +2241,19 @@
     {
       "path": "/guide/hushallets-fasta-kostnader-2026/",
       "canonical": "https://sankkostnaden.se/guide/hushallets-fasta-kostnader-2026/",
-      "title": "Hushållets fasta kostnader 2026 – checklista & kostnadskoll",
+      "title": "Hushållets fasta kostnader – riktvärden 2027 och checklista",
       "restoresEmptyBaselineTitle": false,
-      "description": "Kostnadsfri checklista för hushållets fasta kostnader 2026. Kartlägg el, bredband, mobil, försäkring och andra återkommande avtal och prioritera rätt.",
+      "description": "Se Konsumentverkets riktvärden för 2027 och använd checklistan för att granska el, internet, mobil och hemförsäkring på dina egna fakturor.",
       "robots": "index,follow,max-image-preview:large",
-      "h1": "Hushållets fasta kostnader 2026",
+      "h1": "Hushållets fasta kostnader",
       "structuredData": [
         {
           "@context": "https://schema.org",
           "@type": "Article",
-          "headline": "Hushållets fasta kostnader 2026 – checklista & kostnadskoll",
-          "description": "Kostnadsfri checklista för hushållets fasta kostnader 2026. Kartlägg el, bredband, mobil, försäkring och andra återkommande avtal och prioritera rätt.",
+          "headline": "Hushållets fasta kostnader – riktvärden 2027 och checklista",
+          "description": "Se Konsumentverkets riktvärden för 2027 och använd checklistan för att granska el, internet, mobil och hemförsäkring på dina egna fakturor.",
           "url": "https://sankkostnaden.se/guide/hushallets-fasta-kostnader-2026/",
-          "dateModified": "2026-10-11",
+          "dateModified": "2026-12-29",
           "publisher": {
             "@type": "Organization",
             "name": "Sänk Kostnaden",
@@ -2451,9 +2451,9 @@
     {
       "path": "/verktyg/hushallskostnadskollen/",
       "canonical": "https://sankkostnaden.se/verktyg/hushallskostnadskollen/",
-      "title": "Hushållskostnadskollen 2026 – räkna dina fasta kostnader",
+      "title": "Hushållskostnadskollen – riktvärden 2027 och egna kostnader",
       "restoresEmptyBaselineTitle": false,
-      "description": "Gratis hushållskostnadskoll. Fyll i dina verkliga månadskostnader och se total årskostnad samt vilka återkommande avtal som är mest värda att kontrollera.",
+      "description": "Se beräknade månadskostnader 2027 för internet och mobil, hushållsel och hemförsäkring. Räkna sedan på dina egna utgifter om du vill.",
       "robots": "index,follow,max-image-preview:large",
       "h1": "Hushållskostnadskollen",
       "structuredData": [
