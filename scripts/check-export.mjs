@@ -67,6 +67,8 @@ for(const file of htmlFiles){
   const source=fs.readFileSync(file,'utf8');
   const current=routeFor(file);
   const document=parseDocument(source,current);
+  const htmlTag=source.match(/<html\b[^>]*>/i)?.[0];
+  if(!htmlTag||attrs(htmlTag).lang!=='sv') errors.push(current+': expected <html lang="sv">');
   documents.set(file,document);
   if(document.titles.length!==1||!document.titles[0]) errors.push(current+': expected exactly one nonempty title; found '+JSON.stringify(document.titles));
   const base=new URL(current,'https://sankkostnaden.se');
