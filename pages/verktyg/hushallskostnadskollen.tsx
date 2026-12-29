@@ -96,6 +96,31 @@ export default function Hushallskostnadskoll(){
 
       <article className={'article guideWrap '+legacyStyles.content+' '+legacyStyles.tool}>
 
+        <section data-testid='household-category-picker' className={legacyStyles.picker}>
+          <h2>Vad vill du börja med?</h2>
+          <p>Välj en kostnad att börja med. Lägg till fler när du vill.</p>
+          <div role='group' aria-label='Välj kostnadskategori' className={legacyStyles.categoryGrid}>
+            {rows.filter(([,key])=>showMore||(['el','bredband','mobil','forsakring'] as Key[]).includes(key)).map(([label,key])=>
+              <button key={key} type='button' aria-pressed={selected.includes(key)} onClick={()=>chooseCategory(key)} className={legacyStyles.categoryButton}>{label}{selected.includes(key)?' ✓':''}</button>
+            )}
+          </div>
+          {!showMore&&<button type='button' onClick={()=>setShowMore(true)} className={legacyStyles.moreButton}>Visa fler kostnadskategorier +</button>}
+          <p><a href='#riktvarden'>Se riktvärden 2027 utan att fylla i belopp</a></p>
+        </section>
+        <div className='note'><strong>Börja med en kostnad du vill kontrollera.</strong> Det går bra att välja ett område även om du inte vet vad du betalar. Inga belopp behöver anges för att följa länkarna till jämförelsen.</div>
+        {selectedRows.length===0&&<p data-testid='household-start-help' className={legacyStyles.startHint}>Välj exempelvis el, mobil eller bredband för att få en första kontrollväg – utan något formulär.</p>}
+        {selectedRows.length>0&&<div data-testid='household-selected-costs' style={{display:'grid',gap:12,margin:'18px 0 22px'}}>
+          {selectedRows.map(([label,key,help])=><label key={key} style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(110px,150px)',gap:14,alignItems:'center',padding:'14px 0',borderBottom:'1px solid #e1e5df'}}>
+            <span><strong>{label}</strong><small style={{display:'block',color:'#68736c',marginTop:4}}>{help}</small></span>
+            <span style={{display:'flex',alignItems:'center',gap:7,minWidth:0}}><input aria-label={label+', kronor per månad'} inputMode='decimal' value={values[key]} onChange={e=>setValues({...values,[key]:e.target.value.replace(/[^0-9,.]/g,'')})} placeholder='0' style={{width:'100%',minWidth:0,padding:'12px',border:'1px solid #cfd7ce',borderRadius:10,fontSize:16,textAlign:'right'}}/><b>kr</b></span>
+          </label>)}
+          <p style={{margin:'2px 0 0',fontSize:13,color:'#667267'}}>Vet du inte beloppet? Lämna fältet tomt. Vi räknar bara med belopp du själv har angett.</p>
+          {selectedRows.filter(([,key])=>Boolean(links[key])).map(([label,key])=><Link key={key} href={links[key]!.href} style={{display:'inline-flex',alignItems:'center',gap:8,width:'fit-content',color:'#244a2e',fontWeight:800,textDecoration:'underline'}}>{links[key]!.label} <ArrowRight size={15}/></Link>)}
+        </div>}
+        {knownCount>0&&<div className='decisionPanel' aria-live='polite' data-testid='household-known-subtotal'><div><p className='partnerEyebrow'>SUMMA AV ANGIVNA BELOPP</p><h2>{total.toLocaleString('sv-SE')} kr/mån</h2><p>Det motsvarar <strong>{annual.toLocaleString('sv-SE')} kr per år</strong> för de {knownCount} poster du fyllt i. <strong>Det är inte hushållets totala kostnad</strong> om andra kostnader saknas. {controllable.toLocaleString('sv-SE')} kr/mån av de angivna beloppen ligger i poster som ofta går att jämföra.</p></div><div className='decisionMetrics'><span><b>{Math.round(annual/1000)}</b> tkr/år (angivet)</span><span><b>{Math.round(controllable)}</b> kr jämförbart/mån</span></div></div>}
+
+        {comparableCount>0&&<><h2>Prioritera – inte bara den största kostnaden</h2><p>En stor kostnad är inte automatiskt den som är lättast att sänka. Skicka därför med dina fyra jämförbara belopp till Kostnadskollen och svara på en fråga per område. Beloppen ligger kvar lokalt i din webbläsare.</p><div className='intentActions'><Link className='primary' href='/app/?src=hushallskostnadskollen' onClick={carryToPrioritizer}>Prioritera mina avtal <ArrowRight size={16}/></Link>{next&&links[next]&&<Link className='secondary' href={links[next]!.href}>Gå direkt till {rows.find(([,k])=>k===next)?.[0].toLowerCase()}</Link>}</div></>}
+
         <section id='riktvarden' aria-labelledby='riktvarden-title'>
           <h2 id='riktvarden-title'>Månadskostnader för 1–7 personer</h2>
           <p>Konsumentverkets riktvärden för hushåll i lägenhet 2027. Det är beräknade belopp, inte marknadspriser, uppmätta genomsnitt eller ett löfte om besparing.</p>
@@ -121,30 +146,6 @@ export default function Hushallskostnadskoll(){
           </ul>
           <p className='disclosure'>Länkarna går till våra jämförelsesidor. Eventuella annonslänkar märks där.</p>
         </section>
-
-        <section data-testid='household-category-picker' className={legacyStyles.picker}>
-          <h2>Vad vill du börja med?</h2>
-          <p>Välj en kostnad att börja med. Lägg till fler när du vill.</p>
-          <div role='group' aria-label='Välj kostnadskategori' className={legacyStyles.categoryGrid}>
-            {rows.filter(([,key])=>showMore||(['el','bredband','mobil','forsakring'] as Key[]).includes(key)).map(([label,key])=>
-              <button key={key} type='button' aria-pressed={selected.includes(key)} onClick={()=>chooseCategory(key)} className={legacyStyles.categoryButton}>{label}{selected.includes(key)?' ✓':''}</button>
-            )}
-          </div>
-          {!showMore&&<button type='button' onClick={()=>setShowMore(true)} className={legacyStyles.moreButton}>Visa fler kostnadskategorier +</button>}
-        </section>
-        <div className='note'><strong>Börja med en kostnad du vill kontrollera.</strong> Det går bra att välja ett område även om du inte vet vad du betalar. Inga belopp behöver anges för att följa länkarna till jämförelsen.</div>
-        {selectedRows.length===0&&<p data-testid='household-start-help' className={legacyStyles.startHint}>Välj exempelvis el, mobil eller bredband för att få en första kontrollväg – utan något formulär.</p>}
-        {selectedRows.length>0&&<div data-testid='household-selected-costs' style={{display:'grid',gap:12,margin:'18px 0 22px'}}>
-          {selectedRows.map(([label,key,help])=><label key={key} style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(110px,150px)',gap:14,alignItems:'center',padding:'14px 0',borderBottom:'1px solid #e1e5df'}}>
-            <span><strong>{label}</strong><small style={{display:'block',color:'#68736c',marginTop:4}}>{help}</small></span>
-            <span style={{display:'flex',alignItems:'center',gap:7,minWidth:0}}><input aria-label={label+', kronor per månad'} inputMode='decimal' value={values[key]} onChange={e=>setValues({...values,[key]:e.target.value.replace(/[^0-9,.]/g,'')})} placeholder='0' style={{width:'100%',minWidth:0,padding:'12px',border:'1px solid #cfd7ce',borderRadius:10,fontSize:16,textAlign:'right'}}/><b>kr</b></span>
-          </label>)}
-          <p style={{margin:'2px 0 0',fontSize:13,color:'#667267'}}>Vet du inte beloppet? Lämna fältet tomt. Vi räknar bara med belopp du själv har angett.</p>
-          {selectedRows.filter(([,key])=>Boolean(links[key])).map(([label,key])=><Link key={key} href={links[key]!.href} style={{display:'inline-flex',alignItems:'center',gap:8,width:'fit-content',color:'#244a2e',fontWeight:800,textDecoration:'underline'}}>{links[key]!.label} <ArrowRight size={15}/></Link>)}
-        </div>}
-        {knownCount>0&&<div className='decisionPanel' aria-live='polite' data-testid='household-known-subtotal'><div><p className='partnerEyebrow'>SUMMA AV ANGIVNA BELOPP</p><h2>{total.toLocaleString('sv-SE')} kr/mån</h2><p>Det motsvarar <strong>{annual.toLocaleString('sv-SE')} kr per år</strong> för de {knownCount} poster du fyllt i. <strong>Det är inte hushållets totala kostnad</strong> om andra kostnader saknas. {controllable.toLocaleString('sv-SE')} kr/mån av de angivna beloppen ligger i poster som ofta går att jämföra.</p></div><div className='decisionMetrics'><span><b>{Math.round(annual/1000)}</b> tkr/år (angivet)</span><span><b>{Math.round(controllable)}</b> kr jämförbart/mån</span></div></div>}
-
-        {comparableCount>0&&<><h2>Prioritera – inte bara den största kostnaden</h2><p>En stor kostnad är inte automatiskt den som är lättast att sänka. Skicka därför med dina fyra jämförbara belopp till Kostnadskollen och svara på en fråga per område. Beloppen ligger kvar lokalt i din webbläsare.</p><div className='intentActions'><Link className='primary' href='/app/?src=hushallskostnadskollen' onClick={carryToPrioritizer}>Prioritera mina avtal <ArrowRight size={16}/></Link>{next&&links[next]&&<Link className='secondary' href={links[next]!.href}>Gå direkt till {rows.find(([,k])=>k===next)?.[0].toLowerCase()}</Link>}</div></>}
 
         <h2>Så ska resultatet användas</h2><p>Konsumentverket beskriver sina hushållskostnader som ungefärliga referensvärden och rekommenderar att man utgår från egna kostnader när de finns. Myndighetens beräkningar omfattar ungefär 40 procent av hushållens totala utgifter och inkluderar bland annat internet/mobil, hemförsäkring och hushållsel, medan boende och transport inte ingår eftersom variationen är stor.</p>
 
