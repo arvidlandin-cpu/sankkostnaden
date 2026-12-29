@@ -26,16 +26,19 @@ export default function HushalletsFastaKostnader() {
   return (
     <>
       <Head>
-        <title>Hushållets fasta kostnader 2026 – checklista & kostnadskoll</title>
-        <meta name='description' content='Kostnadsfri checklista för hushållets fasta kostnader 2026. Kartlägg el, bredband, mobil, försäkring och andra återkommande avtal och prioritera rätt.'/>
-        <link rel='canonical' href='https://sankkostnaden.se/guide/hushallets-fasta-kostnader-2026/'/><script type='application/ld+json' dangerouslySetInnerHTML={{__html: JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:"Hushållets fasta kostnader 2026 – checklista & kostnadskoll",description:"Kostnadsfri checklista för hushållets fasta kostnader 2026. Kartlägg el, bredband, mobil, försäkring och andra återkommande avtal och prioritera rätt.",url:"https://sankkostnaden.se/guide/hushallets-fasta-kostnader-2026/",dateModified:'2026-10-11',publisher:{'@type':'Organization',name:'Sänk Kostnaden',url:'https://sankkostnaden.se/'}})}} />
+        <title>Hushållets fasta kostnader – riktvärden 2027 och checklista</title>
+        <meta name='description' content='Se Konsumentverkets riktvärden för 2027 och använd checklistan för att granska el, internet, mobil och hemförsäkring på dina egna fakturor.'/>
+        <link rel='canonical' href='https://sankkostnaden.se/guide/hushallets-fasta-kostnader-2026/'/><script type='application/ld+json' dangerouslySetInnerHTML={{__html: JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:"Hushållets fasta kostnader – riktvärden 2027 och checklista",description:"Se Konsumentverkets riktvärden för 2027 och använd checklistan för att granska el, internet, mobil och hemförsäkring på dina egna fakturor.",url:"https://sankkostnaden.se/guide/hushallets-fasta-kostnader-2026/",dateModified:'2026-12-29',publisher:{'@type':'Organization',name:'Sänk Kostnaden',url:'https://sankkostnaden.se/'}})}} />
         <meta name='robots' content='index,follow,max-image-preview:large'/>
       </Head>
       <header className='topbar'><Link className='brand' href='/'><span className='brandMark'><PiggyBank size={22}/></span><span>Sänk Kostnaden</span></Link></header>
       <main>
-        <section className={'guideHero '+legacyStyles.hero}><div className='guideWrap'><Link className='back' href='/'><ArrowLeft size={16}/> Startsidan</Link><div className='guideIcon'><PiggyBank size={25}/></div><p className='kicker'>HUSHÅLLSEKONOMI • UPPDATERAD 11 OKTOBER 2026</p><h1>Hushållets fasta kostnader 2026</h1><p className='lead'>En kostnadsfri checklista för att hitta återkommande kostnader som är värda att granska. Utgå från dina verkliga fakturor, jämför likvärdiga alternativ och kontrollera effekten på årsbasis.</p></div></section>
+        <section className={'guideHero '+legacyStyles.hero}><div className='guideWrap'><Link className='back' href='/'><ArrowLeft size={16}/> Startsidan</Link><div className='guideIcon'><PiggyBank size={25}/></div><p className='kicker'>HUSHÅLLSEKONOMI • RIKTVÄRDEN 2027</p><h1>Hushållets fasta kostnader</h1><p className='lead'>En kostnadsfri checklista för att hitta återkommande kostnader som är värda att granska. Utgå från dina verkliga fakturor, jämför likvärdiga alternativ och kontrollera effekten på årsbasis.</p></div></section>
         <article className={'article guideWrap '+legacyStyles.content}>
-          <div className='decisionPanel'><div><p className='partnerEyebrow'>KOSTNADSKOLL 2026</p><h2>Fyra avtal du kan kontrollera direkt</h2><p>El, bredband, mobil och försäkring är återkommande poster där pris och villkor kan jämföras. Välj den kostnad du vill börja med.</p></div><div className='decisionMetrics'><span><b>1</b> El</span><span><b>2</b> Bredband</span><span><b>3</b> Mobil</span><span><b>4</b> Försäkring</span></div></div>
+          <h2>2027: tre kostnader att börja med</h2>
+          <p>För två personer i lägenhet räknar Konsumentverket med 1&nbsp;240 kr för internet och mobil, 660 kr för hushållsel och 170 kr för hemförsäkring per månad. Det är riktvärden, inte erbjudanden eller faktiskt genomsnitt. <a href='https://publikationer.konsumentverket.se/downloads/beraknade-hushallskostnader/2989/view#page=1'>Se källtabellen (PDF)</a>.</p>
+          <p><Link href='/verktyg/hushallskostnadskollen/#riktvarden'>Se riktvärden för ditt hushåll och välj nästa avtalskontroll</Link>. Du behöver inte ange några belopp.</p>
+          <div className='decisionPanel'><div><p className='partnerEyebrow'>KOSTNADSKOLL</p><h2>Fyra avtal du kan kontrollera direkt</h2><p>El, bredband, mobil och försäkring är återkommande poster där pris och villkor kan jämföras. Välj den kostnad du vill börja med.</p></div><div className='decisionMetrics'><span><b>1</b> El</span><span><b>2</b> Bredband</span><span><b>3</b> Mobil</span><span><b>4</b> Försäkring</span></div></div>
           <div className='intentActions'><Link className='primary' href='/bredband/bredband-pa-min-adress/'>Bredband på min adress <ArrowRight size={16}/></Link><Link className='secondary' href='/elavtal/jamfor-elavtal/'>Jämför elavtal</Link><Link className='secondary' href='/mobil/billigaste-mobilabonnemanget/'>Jämför mobil</Link><Link className='secondary' href='/forsakring/jamfor-forsakring/'>Jämför försäkring</Link></div>
 
           <h2>Checklista: gå igenom hushållets kostnader</h2>
@@ -47,14 +50,14 @@ export default function HushalletsFastaKostnader() {
           <div className='note'><strong>Räkna på år, inte bara månad.</strong> En skillnad på 100 kr per månad motsvarar 1 200 kr per år. Lägg även till obligatoriska startavgifter, hårdvara och andra kostnader innan du jämför.</div>
 
           <h2>Vad räknar Konsumentverket på?</h2>
-          <p>Konsumentverkets beräknade hushållskostnader för 2026 omfattar ungefär 40 procent av hushållens totala utgifter. Bland de hushållsgemensamma poster som myndigheten räknar på finns hemförsäkring, internet- och mobilabonnemang och hushållsel. Boende och transporter ingår däremot inte i beräkningarna eftersom kostnaderna varierar mycket mellan hushåll.</p>
+          <p>Konsumentverkets beräknade hushållskostnader omfattar ungefär 40 procent av hushållens totala utgifter. Bland de hushållsgemensamma poster som myndigheten räknar på finns hemförsäkring, internet- och mobilabonnemang och hushållsel. Boende och transporter ingår däremot inte i beräkningarna eftersom kostnaderna varierar mycket mellan hushåll.</p>
           <p>Det gör myndighetens siffror användbara som referens, men inte som facit för vad just ditt hushåll borde betala. För en faktisk kostnadskoll är det därför bättre att kombinera en budgetreferens med dina egna avtal och fakturor.</p>
 
           <h2>Källor och metod</h2>
           <p>Guiden bygger på en enkel princip: identifiera återkommande utgifter, räkna om dem till årskostnad och jämför endast alternativ med likvärdigt innehåll. Utgå från dina egna fakturor och kontrollera pris, innehåll och villkor innan du byter.</p>
           <div className='trafficLinks'>
             <a href='https://www.konsumentverket.se/ekonomi/budgetkalkylen-att-gora-en-budget/' target='_blank' rel='noreferrer'><strong>Konsumentverket: Så gör du en budget</strong><span>Budgetmetod, utgiftsposter och Budgetkalkylen →</span></a>
-            <a href='https://www.konsumentverket.se/ekonomi/vilka-kostnader-har-ett-hushall/' target='_blank' rel='noreferrer'><strong>Konsumentverket: Hushållskostnader 2026</strong><span>Vad beräkningarna omfattar och inte omfattar →</span></a>
+            <a href='https://www.konsumentverket.se/ekonomi/vilka-kostnader-har-ett-hushall/' target='_blank' rel='noreferrer'><strong>Konsumentverket: Om hushållskostnader</strong><span>Vad beräkningarna omfattar och inte omfattar →</span></a>
           </div>
 
           <h2>Gör en årlig kontroll av kostnaderna</h2><p>Vill du gå systematiskt igenom hushållet kan du använda vår <Link href='/guide/arskoll-fasta-kostnader/'>årskoll av fasta kostnader</Link>. Den samlar kontroll av fakturor, villkor, behov och årskostnad i en checklista.</p>

@@ -52,12 +52,12 @@
     },
     {
       "url": "https://sankkostnaden.se/verktyg/hushallskostnadskollen/",
-      "lastmod": "2026-10-08",
-      "reason": "The original household tool gained progressive category selection, known-cost subtotals and preservation of existing answers.",
+      "lastmod": "2026-12-29",
+      "reason": "Publishes the 2027 Konsumentverket apartment reference for three contract categories without inputs and explains what to check on each invoice.",
       "sourcePaths": [
         "pages/verktyg/hushallskostnadskollen.tsx"
       ],
-      "evidenceCommit": "eb61cf46897597891fe2c10721bafe0ace832425"
+      "evidence": "current-reviewed-content"
     },
     {
       "url": "https://sankkostnaden.se/mobil/lonar-sig-familjeabonnemang/",
@@ -98,12 +98,12 @@
     },
     {
       "url": "https://sankkostnaden.se/guide/hushallets-fasta-kostnader-2026/",
-      "lastmod": "2026-10-11",
-      "reason": "Page-specific interactive checklists cover seven household areas and the invoice-to-decision process.",
+      "lastmod": "2026-12-29",
+      "reason": "Adds a sourced 2027 two-person reference and a direct no-input route from the checklist to the full household comparison.",
       "sourcePaths": [
         "pages/guide/hushallets-fasta-kostnader-2026.tsx"
       ],
-      "evidenceCommit": "6da7a20690dc2ad0d05d22b99a4564552f2ed58a"
+      "evidence": "current-reviewed-content"
     },
     {
       "url": "https://sankkostnaden.se/guide/sank-fasta-kostnader/",
