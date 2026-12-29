@@ -48,6 +48,8 @@ def listing(path, key):
     for number in range(1, 21):
         data = get_json(path + ('&' if '?' in path else '?') + 'per_page=100&page=' + str(number))
         page = data.get(key)
+        if key == 'workflow_runs' and (not isinstance(data.get('total_count'), int) or data['total_count'] >= 1000):
+            stop('Prior workflow listing may be truncated; no submission allowed.')
         if not isinstance(page, list) or len(page) > 100:
             stop('Invalid prior listing; no submission allowed.')
         yield from page
