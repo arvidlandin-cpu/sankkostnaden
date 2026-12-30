@@ -277,6 +277,22 @@ def discovery(report, pages):
     emit(report, row)
 
 
+def fetch_release_asset(base, path, *, retry_missing_manifest=False):
+    """Retry only transient 404s on the same production Next.js manifest URL."""
+    url = base + path
+    row, body = fetch(url)
+    history = []
+    if (retry_missing_manifest and base == PROD
+            and re.fullmatch(r'/_next/static/[A-Za-z0-9_-]+/_(?:ssg|build)Manifest\.js', path)):
+        for delay in (10, 20, 30):
+            if row['status'] != 404:
+                break
+            history.append({**row, 'kind': 'readiness-release-asset-served'})
+            time.sleep(delay)
+            row, body = fetch(url)
+    return row, body, history
+
+
 def identity(report, reference, origin):
     pairs = []
     for name, base in [('reference', reference), ('served', origin)]:
@@ -300,7 +316,11 @@ def identity(report, reference, origin):
         proof = {'path': path, 'errors': []}
         rows = []
         for name, base in [('reference', reference), ('served', origin)]:
-            row, body = fetch(base + path)
+            row, body, retries = fetch_release_asset(
+                base, path, retry_missing_manifest=(
+                    name == 'served' and proof.get('referenceSha256') is not None
+                    and bool(pairs[0]) and pairs[0] == pairs[1] and path in pairs[0]))
+            rows.extend(retries)
             row['kind'] = 'release-asset-' + name
             rows.append(row)
             proof[name + 'Sha256'] = hashlib.sha256(body).hexdigest() if body is not None else None
