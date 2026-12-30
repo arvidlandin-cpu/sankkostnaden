@@ -210,5 +210,43 @@ class IllustrationIdentityTests(unittest.TestCase):
                 self.assertTrue(any(row['errors'] for row in report['assets']))
 
 
+class ManifestPropagationTests(unittest.TestCase):
+    path = '/_next/static/Release123/_buildManifest.js'
+
+    def test_exact_production_manifest_404_then_200(self):
+        missing = {'status': 404, 'errors': ['HTTP request failed']}
+        success = {'status': 200, 'errors': []}
+        with patch.object(verifier, 'fetch', side_effect=[(missing, None), (success, b'asset')]) as fetch:
+            with patch.object(verifier.time, 'sleep') as pause:
+                row, body, history = verifier.fetch_release_asset(verifier.PROD, self.path, retry_missing_manifest=True)
+        self.assertEqual((row, body), (success, b'asset'))
+        self.assertEqual([call.args[0] for call in fetch.call_args_list], [verifier.PROD + self.path] * 2)
+        self.assertEqual(history[0]['kind'], 'readiness-release-asset-served')
+        pause.assert_called_once_with(10)
+
+    def test_persistent_missing_manifest_remains_a_final_failure(self):
+        missing = {'status': 404, 'errors': ['HTTP request failed']}
+        with patch.object(verifier, 'fetch', return_value=(missing, None)) as fetch:
+            with patch.object(verifier.time, 'sleep'):
+                row, body, history = verifier.fetch_release_asset(verifier.PROD, self.path, retry_missing_manifest=True)
+        self.assertIsNone(body)
+        self.assertEqual(row['status'], 404)
+        self.assertEqual(len(history), 3)
+        self.assertEqual(fetch.call_count, 4)
+
+    def test_wrong_bytes_non_manifest_and_non_production_do_not_get_retried(self):
+        for host, path, status, allowed in (
+                (verifier.PROD, self.path, 200, True),
+                (verifier.PROD, '/design/category-mobil.webp', 404, True),
+                ('https://01234567.sankkostnaden.pages.dev', self.path, 404, True),
+                (verifier.PROD, self.path, 404, False)):
+            with self.subTest(host=host, path=path, status=status):
+                row = {'status': status, 'errors': [] if status == 200 else ['HTTP request failed']}
+                with patch.object(verifier, 'fetch', return_value=(row, b'not-the-same' if status == 200 else None)) as fetch:
+                    _, _, history = verifier.fetch_release_asset(host, path, retry_missing_manifest=allowed)
+                fetch.assert_called_once_with(host + path)
+                self.assertEqual(history, [])
+
+
 if __name__ == '__main__':
     unittest.main()
