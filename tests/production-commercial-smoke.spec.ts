@@ -96,7 +96,7 @@ test('household 2027 references and contract steps are available without inputs 
   const values = (await table.getByRole('row').nth(2).getByRole('cell').allTextContents()).map(value => value.replace(/\s/g,''));
   expect(values).toEqual(['1240','660','170']);
   await expect(reference.getByRole('link',{name:'jämför bredband på din adress'})).toHaveAttribute('href','/bredband/bredband-pa-min-adress/');
-  await expect(reference.getByRole('link',{name:'jämför elhandelsavtal'})).toHaveAttribute('href','/elavtal/jamfor-elavtal/');
+  await expect(reference.getByRole('link',{name:'jämföra elhandelsavtal',exact:true})).toHaveAttribute('href','/elavtal/jamfor-elavtal/');
   await expect(page.getByTestId('household-selected-costs')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
