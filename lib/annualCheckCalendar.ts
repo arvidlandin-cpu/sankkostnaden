@@ -41,6 +41,7 @@ export function annualCheckIcs(reminder: string, uid: string, now = new Date()) 
     'DTSTART;VALUE=DATE:' + reminder.replace(/-/g, ''),
     'SUMMARY:Kontrollera ditt avtal',
     'DESCRIPTION:Jamfor villkor och kontrollera uppsagningstiden.',
+    'URL:https://sankkostnaden.se/guide/arskoll-fasta-kostnader/#avtalspaminelse',
     'TRANSP:TRANSPARENT','END:VEVENT','END:VCALENDAR',''
   ].join('\r\n');
 }

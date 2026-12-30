@@ -80,12 +80,13 @@ test('unknown/future notices and expired reminders do not export', () => {
   assert.equal(planAnnualCheck('2027-01-01', false, 60, '2026-12-29')?.reminder, '2026-12-29');
   assert.equal(stockholmToday(new Date('2026-12-29T23:30:00Z')), '2026-12-30');
 });
-test('calendar contains only local reminder date, generic title and no links or source date', () => {
+test('calendar contains only local reminder date, generic title and static return URL', () => {
   const uid = 'a'.repeat(36);
   const text = annualCheckIcs('2026-12-29', uid, new Date('2026-12-28T12:05:15Z'));
   assert.match(text, /DTSTART;VALUE=DATE:20261229\r\n/);
   assert.match(text, /DTSTAMP:20261228T120515Z\r\n/);
-  assert.doesNotMatch(text, /https?:|DTEND|ATTENDEE|ORGANIZER|TRIGGER/);
+  assert.deepEqual(text.match(/^URL:.*$/gm), ['URL:https://sankkostnaden.se/guide/arskoll-fasta-kostnader/#avtalspaminelse']);
+  assert.doesNotMatch(text, /DTEND|ATTENDEE|ORGANIZER|TRIGGER/);
 });
 
 test('telekomdatum stannar lokalt och kalenderfilen har rätt innehåll på mobil',async({page})=>{
@@ -106,6 +107,7 @@ test('telekomdatum stannar lokalt och kalenderfilen har rätt innehåll på mobi
  expect(saved.suggestedFilename()).toBe('avtalskontroll.ics');
  const item=readFileSync(await saved.path(),'utf8');
  expect(item).toContain('DTSTART;VALUE=DATE:20270129');
+ expect(item).toContain('URL:https://sankkostnaden.se/guide/arskoll-fasta-kostnader/#avtalspaminelse\r\n');
  expect(item).not.toMatch(/20261130|20270228|ATTENDEE|ORGANIZER|TRIGGER/);
  await expect(page).toHaveURL(/\?qa=1#avtalspaminelse$/);
  const stored=await page.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage),document.cookie]));
