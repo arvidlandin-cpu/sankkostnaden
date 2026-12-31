@@ -89,12 +89,13 @@
     },
     {
       "url": "https://sankkostnaden.se/guide/arskoll-fasta-kostnader/",
-      "lastmod": "2026-10-11",
-      "reason": "The guide now starts with its actual six-point interactive annual checklist and clearer task instructions.",
+      "lastmod": "2026-12-31",
+      "reason": "Adds a sourced decision aid for changed telecom terms and a voluntary local calendar export for annual contract review.",
       "sourcePaths": [
-        "pages/guide/arskoll-fasta-kostnader.tsx"
+        "pages/guide/arskoll-fasta-kostnader.tsx",
+        "lib/annualCheckCalendar.ts"
       ],
-      "evidenceCommit": "2cb2ef61de106e41475cb5bba86737c08c8c8597"
+      "evidence": "current-reviewed-content"
     },
     {
       "url": "https://sankkostnaden.se/guide/hushallets-fasta-kostnader-2026/",
