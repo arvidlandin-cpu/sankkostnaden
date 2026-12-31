@@ -92,8 +92,7 @@
       "lastmod": "2026-12-31",
       "reason": "Adds a sourced decision aid for changed telecom terms and a voluntary local calendar export for annual contract review.",
       "sourcePaths": [
-        "pages/guide/arskoll-fasta-kostnader.tsx",
-        "lib/annualCheckCalendar.ts"
+        "pages/guide/arskoll-fasta-kostnader.tsx"
       ],
       "evidence": "current-reviewed-content"
     },
