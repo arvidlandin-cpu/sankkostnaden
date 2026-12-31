@@ -89,7 +89,7 @@
     },
     {
       "url": "https://sankkostnaden.se/guide/arskoll-fasta-kostnader/",
-      "lastmod": "2026-12-29",
+      "lastmod": "2026-12-31",
       "reason": "Adds a sourced decision aid for changed telecom terms and a voluntary local calendar export for annual contract review.",
       "sourcePaths": [
         "pages/guide/arskoll-fasta-kostnader.tsx",
