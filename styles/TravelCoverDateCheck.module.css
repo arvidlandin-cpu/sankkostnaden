@@ -1,0 +1,26 @@
+.card {
+  margin-block: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #d5dfeb;
+  border-radius: 1rem;
+  background: #f7faff;
+  color: #122541;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields legend { margin-bottom: .5rem; font-weight: 700; }
+.fields label { display: grid; align-content: start; gap: .25rem; }
+.fields input, .fields select {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 44px;
+  font: inherit;
+}
