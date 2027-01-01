@@ -28,7 +28,7 @@ export default function TravelCoverDateCheck() {
       {result.status === 'invalid' && <p>Kontrollera att båda datumen är giltiga.</p>}
       {result.status === 'ok' && <div>
         <p><strong>{result.tripDays} kalenderdagar</strong> inklusive första dagen och hemkomstdagen.</p>
-        {result.boundary ? <p>Sista dagen enligt räkneexemplet: <strong>{result.boundary.lastByCount}</strong>. Nästa dag: <strong>{result.boundary.nextDay}</strong>. Resan har {result.boundary.daysBeyond} kalenderdagar efter den räknade gränsen.</p> : <p>Ingen gräns beräknad. Kontrollera hur många dagar dina villkor anger.</p>}
+        {result.boundary ? <p>Sista dagen enligt räkneexemplet: <strong>{result.boundary.lastByCount}</strong>. Nästa dag: <strong>{result.boundary.nextDay}</strong>. Kalenderdagar efter den räknade gränsen: {result.boundary.daysBeyond}.</p> : <p>Ingen gräns beräknad. Kontrollera hur många dagar dina villkor anger.</p>}
       </div>}
     </div>
     <p>Datumen skickas eller sparas inte. Beräkningen säger inte om du är försäkrad. Kontrollera med ditt försäkringsbolag före avresa, särskilt om skydd saknas från dag 1 eller redan har löpt ut.</p>
