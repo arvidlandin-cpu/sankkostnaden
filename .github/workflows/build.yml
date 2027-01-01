@@ -21,6 +21,10 @@ jobs:
         run: node --test tests/spot-price-feed.test.mjs
       - name: Test autopilot decision and release-context safeguards
         run: node --test tests/autopilot-control.test.mjs
+      - name: Validate reviewed sitemap evidence before release
+        run: |
+          node --test tests/sitemap-lastmod.test.mjs
+          node scripts/check-sitemap-lastmod.mjs
       - name: Check internal routes
         run: npm run check
       - name: Check metadata and tracking integrity
