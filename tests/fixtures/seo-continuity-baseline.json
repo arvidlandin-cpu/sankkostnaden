@@ -1842,11 +1842,11 @@
     {
       "path": "/forsakring/hemforsakring-hyresratt/",
       "canonical": "https://sankkostnaden.se/forsakring/hemforsakring-hyresratt/",
-      "title": "Vad kostar hemförsäkring hyresrätt 2026? Pris per månad & skydd | Sänk Kostnaden",
+      "title": "Vad kostar hemförsäkring för hyresrätt? Pris per månad och skydd | Sänk Kostnaden",
       "restoresEmptyBaselineTitle": true,
-      "description": "Vad kostar hemförsäkring för hyresrätt 2026? Se vad som påverkar pris per månad och jämför självrisk, lösöre, reseskydd och allrisk.",
+      "description": "Se vad som påverkar premien för din hyresrätt och räkna på årspris och självrisk med ett fiktivt exempel. Jämför lösöre, reseskydd och villkor.",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
-      "h1": "Vad kostar hemförsäkring hyresrätt 2026? Pris per månad & skydd",
+      "h1": "Vad kostar hemförsäkring för hyresrätt? Pris per månad och skydd",
       "structuredData": [
         {
           "@context": "https://schema.org",
@@ -1854,8 +1854,8 @@
             {
               "@type": "Article",
               "url": "https://sankkostnaden.se/forsakring/hemforsakring-hyresratt/",
-              "headline": "Vad kostar hemförsäkring hyresrätt 2026? Pris per månad & skydd",
-              "description": "Vad kostar hemförsäkring för hyresrätt 2026? Se vad som påverkar pris per månad och jämför självrisk, lösöre, reseskydd och allrisk.",
+              "headline": "Vad kostar hemförsäkring för hyresrätt? Pris per månad och skydd",
+              "description": "Se vad som påverkar premien för din hyresrätt och räkna på årspris och självrisk med ett fiktivt exempel. Jämför lösöre, reseskydd och villkor.",
               "author": {
                 "@type": "Organization",
                 "name": "Sänk Kostnaden",
@@ -1892,7 +1892,7 @@
                 {
                   "@type": "ListItem",
                   "position": 3,
-                  "name": "Vad kostar hemförsäkring hyresrätt 2026? Pris per månad & skydd",
+                  "name": "Vad kostar hemförsäkring för hyresrätt? Pris per månad och skydd",
                   "item": "https://sankkostnaden.se/forsakring/hemforsakring-hyresratt/"
                 }
               ]
