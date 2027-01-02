@@ -1,4 +1,5 @@
 import IntentGuide from '../../components/IntentGuide';
+import TravelCoverDateCheck from '../../components/TravelCoverDateCheck';
 
 export default function Page(){
   return <IntentGuide
@@ -8,6 +9,7 @@ export default function Page(){
     canonical='https://sankkostnaden.se/forsakring/reseforsakring/'
     category='forsakring'
     intent='travel'
+    intro={<TravelCoverDateCheck />}
     bullets={['Kontrollera först reseskydd i hemförsäkring och betalkort','Jämför avbeställning, självrisk och maxbelopp','Se hur länge resan får pågå','Läs undantag för aktiviteter, sjukdom och resmål']}
     sections={[
       {heading:'Börja med skyddet du redan betalar för',body:'Hemförsäkring och vissa betalkort kan innehålla reseskydd. Kontrollera omfattning och tidsgränser innan du köper ett separat skydd så att du inte betalar dubbelt för samma behov.'},
