@@ -194,6 +194,15 @@
         "pages/mobil/mobilabonnemang-55-plus.tsx"
       ],
       "evidence": "current-reviewed-content"
+    },
+    {
+      "url": "https://sankkostnaden.se/forsakring/hemforsakring-hyresratt/",
+      "lastmod": "2027-01-02",
+      "reason": "Adds an explicitly hypothetical annual premium and deductible calculation for renters before existing offers; removes an unsupported dated price label.",
+      "sourcePaths": [
+        "pages/forsakring/hemforsakring-hyresratt.tsx"
+      ],
+      "evidence": "current-reviewed-content"
     }
   ],
   "indexNowBootstrapBaseCommit": "676034d193768696b50af071097c41fa9d77d60b"
